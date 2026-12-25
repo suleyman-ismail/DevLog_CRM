@@ -7,25 +7,10 @@
   <link rel="icon" type="image/png" href="https://suleyman-ismail.github.io/DevLog_CRM/logo-192.png" />
   <link rel="apple-touch-icon" href="https://suleyman-ismail.github.io/DevLog_CRM/logo-192.png" />
   <link rel="manifest" href="manifest.json" />
-  <title>DevLog CRM — Günlük Uygulama İş Takibi</title>
+  <title>DevLog CRM</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca'
-            }
-          }
-        }
-      }
-    };
+    tailwind.config = { darkMode: 'class' };
   </script>
   <style>
     html, body {
@@ -33,519 +18,231 @@
       -webkit-font-smoothing: antialiased;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .zebra-row:nth-child(even) { background-color: rgba(244, 244, 245, 0.65); }
-    .dark .zebra-row:nth-child(even) { background-color: rgba(39, 39, 42, 0.38); }
-    .kanban-drop-active {
-      border-color: rgb(79 70 229) !important;
-      background-color: rgba(79, 70, 229, 0.06) !important;
-    }
-    .dragging-card { opacity: 0.45; transform: scale(0.98); }
-    .drawer-panel {
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; animation: none !important; }
     }
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-thumb { background: rgba(113, 113, 122, 0.32); border-radius: 999px; }
-    ::-webkit-scrollbar-track { background: transparent; }
   </style>
 </head>
-<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors">
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
 
-  <div class="min-h-screen flex">
+  <!-- Sade Üst Çubuk -->
+  <header class="sticky top-0 z-20 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur">
+    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <button type="button" data-tab="tasks" class="flex items-center gap-2.5 min-w-0 focus:outline-none">
+        <img src="https://suleyman-ismail.github.io/DevLog_CRM/logo-192.png" alt="DevLog CRM" class="w-7 h-7 rounded-lg object-cover shrink-0" />
+        <span id="brandTitle" class="font-semibold text-sm tracking-tight truncate">DevLog CRM</span>
+        <span id="previewBadge" class="hidden text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Önizleme</span>
+      </button>
 
-    <!-- Masaüstü Sol Menü -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 z-30">
-      <!-- Logo & Durum -->
-      <div class="h-16 px-4 flex items-center justify-between border-b border-zinc-100 dark:border-zinc-900">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <img src="https://suleyman-ismail.github.io/DevLog_CRM/logo-192.png" alt="DevLog CRM" class="w-8 h-8 rounded-lg object-cover shadow-sm shrink-0" />
-          <div class="min-w-0">
-            <h1 id="brandTitleDesktop" class="font-semibold text-sm tracking-tight truncate">DevLog CRM</h1>
-            <div class="flex items-center gap-1.5">
-              <span id="connDot" class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
-              <span id="connLabel" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Bağlanıyor</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Ana Navigasyon -->
-      <nav class="p-3 space-y-1" aria-label="Yan menü">
-        <button type="button" data-tab="overview" class="side-nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <span class="flex items-center gap-2.5">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-            Bugün &amp; Özet
-          </span>
-        </button>
-        <button type="button" data-tab="tasks" class="side-nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <span class="flex items-center gap-2.5">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-            İş Takibi
-          </span>
-          <span id="navOpenBadge" class="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 tabular-nums">0</span>
-        </button>
-        <button type="button" data-tab="apps" class="side-nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <span class="flex items-center gap-2.5">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-            Uygulamalar
-          </span>
-          <span id="navAppsBadge" class="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 tabular-nums">0</span>
-        </button>
-        <button type="button" data-tab="report" class="side-nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <span class="flex items-center gap-2.5">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Günlük Rapor
-          </span>
-        </button>
+      <nav class="hidden sm:flex items-center gap-1" aria-label="Ana sekmeler">
+        <button type="button" data-tab="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium focus:outline-none">İşler</button>
+        <button type="button" data-tab="apps" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium focus:outline-none">Uygulamalar</button>
+        <button type="button" data-tab="report" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium focus:outline-none">Özet</button>
       </nav>
 
-      <!-- Hızlı Uygulama Geçişi -->
-      <div class="px-3 pt-2 flex-1 overflow-y-auto">
-        <div class="flex items-center justify-between px-3 mb-1.5">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Uygulamalarım</span>
-          <button id="sideAddApp" type="button" aria-label="Yeni uygulama ekle" title="Uygulama ekle" class="text-zinc-400 hover:text-indigo-600 text-sm leading-none px-1 rounded focus:outline-none focus:ring-2 focus:ring-indigo-500">+</button>
-        </div>
-        <div id="sideAppList" class="space-y-0.5"></div>
-      </div>
-
-      <!-- Alt Araçlar -->
-      <div class="p-3 border-t border-zinc-100 dark:border-zinc-900 space-y-1">
-        <button id="sideConnectBtn" type="button" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-          API Bağlantısı
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnTheme" type="button" aria-label="Tema değiştir" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
-        <div class="flex items-center justify-between px-3 pt-1 text-[11px] text-zinc-400">
-          <span><kbd class="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[10px]">N</kbd> Yeni iş</span>
-          <span><kbd class="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[10px]">/</kbd> Ara</span>
+        <button id="btnSettings" type="button" aria-label="Ayarlar" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+        <button id="btnRefresh" type="button" aria-label="Yenile" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobil sekmeler -->
+    <nav class="sm:hidden border-t border-zinc-100 dark:border-zinc-900 grid grid-cols-3 text-center" aria-label="Mobil sekmeler">
+      <button type="button" data-tab="tasks" class="mob-btn py-2 text-xs font-medium">İşler</button>
+      <button type="button" data-tab="apps" class="mob-btn py-2 text-xs font-medium">Uygulamalar</button>
+      <button type="button" data-tab="report" class="mob-btn py-2 text-xs font-medium">Özet</button>
+    </nav>
+  </header>
+
+  <!-- Ana İçerik (Tek Sade Sütun) -->
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Yükleniyor -->
+    <div id="loadingBanner" class="flex items-center justify-center py-24 text-zinc-400 gap-2.5">
+      <span class="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></span>
+      <span class="text-sm">Yükleniyor...</span>
+    </div>
+
+    <!-- Hata -->
+    <div id="errorBanner" class="hidden rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-700 dark:text-red-300 flex flex-wrap items-center justify-between gap-2">
+      <span id="errorText"></span>
+      <div class="flex items-center gap-2">
+        <button id="btnBannerConnect" type="button" class="hidden text-xs font-medium underline">Bağlantı</button>
+        <button id="btnRetry" type="button" class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-medium">Tekrar</button>
+      </div>
+    </div>
+
+    <!-- ==================== 1. İŞLER ==================== -->
+    <section id="tab-tasks" class="hidden space-y-5">
+
+      <!-- Tek Satır Hızlı Ekleme -->
+      <form id="quickAddForm" class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shadow-sm">
+        <select id="qApp" aria-label="Uygulama seç"
+          class="px-3 py-2 text-xs font-medium rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 sm:max-w-[160px] focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        <input id="qTitle" type="text" required placeholder="Ne yapıldı veya nerede kaldık?"
+          aria-label="İş başlığı"
+          class="flex-1 px-3 py-2 text-sm bg-transparent focus:outline-none" />
+        <button type="submit" aria-label="Ekle"
+          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shrink-0 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          Ekle
+        </button>
+      </form>
+
+      <!-- Sade Filtre Satırı -->
+      <div class="flex items-center justify-between gap-3">
+        <div id="appChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <div class="inline-flex rounded-lg bg-zinc-200/70 dark:bg-zinc-900 p-0.5 shrink-0 text-xs">
+          <button type="button" data-show="open" class="show-btn px-2.5 py-1 rounded-md font-medium">Açık</button>
+          <button type="button" data-show="done" class="show-btn px-2.5 py-1 rounded-md font-medium">Biten</button>
+          <button type="button" data-show="all" class="show-btn px-2.5 py-1 rounded-md font-medium">Tümü</button>
         </div>
       </div>
-    </aside>
 
-    <!-- Sağ Ana Alan -->
-    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <!-- Sade İş Listesi -->
+      <div id="tasksList" class="space-y-4"></div>
+    </section>
 
-      <!-- Üst Çubuk -->
-      <header class="sticky top-0 z-20 h-16 border-b border-zinc-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur px-4 sm:px-6 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <img src="https://suleyman-ismail.github.io/DevLog_CRM/logo-192.png" alt="DevLog CRM" class="lg:hidden w-8 h-8 rounded-lg object-cover shadow-sm shrink-0" />
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h2 id="pageTitle" class="font-semibold text-base tracking-tight truncate">Bugün &amp; Özet</h2>
-              <span id="previewBadge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 shrink-0">Önizleme</span>
-            </div>
-            <p id="pageSubtitle" class="text-xs text-zinc-500 dark:text-zinc-400 truncate tabular-nums"></p>
-          </div>
-        </div>
+    <!-- ==================== 2. UYGULAMALAR ==================== -->
+    <section id="tab-apps" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Uygulamalar</h2>
+        <button id="btnNewApp" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          + Ekle
+        </button>
+      </div>
+      <div id="appsList" class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl divide-y divide-zinc-100 dark:divide-zinc-800/80 shadow-sm overflow-hidden"></div>
+    </section>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btnRefresh" type="button" aria-label="Verileri yenile" title="Yenile"
-            class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          </button>
-          <button id="btnSettings" type="button" aria-label="Ayarları aç" title="Ayarlar"
-            class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          </button>
-          <button id="btnTheme" type="button" aria-label="Koyu veya açık tema değiştir" title="Tema"
-            class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          </button>
-          <button id="btnNewTask" type="button" aria-label="Yeni iş kaydı ekle"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            <span class="hidden sm:inline">Yeni İş</span>
-          </button>
-        </div>
-      </header>
-
-      <!-- Ana İçerik -->
-      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 pb-24 lg:pb-10 space-y-5">
-
-        <!-- Yükleniyor -->
-        <div id="loadingBanner" class="flex flex-col items-center justify-center py-24 text-zinc-500 dark:text-zinc-400 gap-3">
-          <span class="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></span>
-          <span class="text-sm">Veriler yükleniyor...</span>
-        </div>
-
-        <!-- Hata -->
-        <div id="errorBanner" class="hidden rounded-2xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-700 dark:text-red-300 flex flex-wrap items-center justify-between gap-3">
-          <span id="errorText"></span>
-          <div class="flex items-center gap-2">
-            <button id="btnBannerConnect" type="button" class="hidden px-3 py-1.5 rounded-lg border border-red-300 dark:border-red-800 text-xs font-medium hover:bg-red-100 dark:hover:bg-red-900/40">Bağlantıyı Düzenle</button>
-            <button id="btnRetry" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-medium hover:bg-red-700">Tekrar Dene</button>
-          </div>
-        </div>
-
-        <!-- ==================== SEKME 1: BUGÜN & ÖZET ==================== -->
-        <section id="tab-overview" class="hidden space-y-5">
-
-          <!-- 3 Saniyede Hızlı İş Ekle -->
-          <form id="quickAddForm" class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                <h3 class="text-sm font-semibold">Hızlı Günlük İş Ekle</h3>
-              </div>
-              <div class="flex items-center gap-1.5" role="group" aria-label="Hızlı süre seç">
-                <span class="text-[11px] text-zinc-400 mr-1 hidden sm:inline">Süre:</span>
-                <button type="button" data-q-hour="0.5" class="q-hour-chip px-2 py-0.5 rounded-md text-[11px] font-medium border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 tabular-nums">0.5s</button>
-                <button type="button" data-q-hour="1" class="q-hour-chip px-2 py-0.5 rounded-md text-[11px] font-medium border border-indigo-600 bg-indigo-600 text-white tabular-nums">1s</button>
-                <button type="button" data-q-hour="2" class="q-hour-chip px-2 py-0.5 rounded-md text-[11px] font-medium border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 tabular-nums">2s</button>
-                <button type="button" data-q-hour="3" class="q-hour-chip px-2 py-0.5 rounded-md text-[11px] font-medium border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 tabular-nums">3s</button>
-                <button type="button" data-q-hour="4" class="q-hour-chip px-2 py-0.5 rounded-md text-[11px] font-medium border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 tabular-nums">4s</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-              <select id="qApp" aria-label="Uygulama seç"
-                class="md:col-span-3 px-3 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-              <input id="qTitle" type="text" required placeholder="Bugün ne yaptınız? (Enter ile kaydet)"
-                aria-label="İş başlığı"
-                class="md:col-span-5 px-3.5 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <select id="qStatus" aria-label="Durum seç"
-                class="md:col-span-2 px-3 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-              <input id="qHours" type="hidden" value="1" />
-              <button type="submit" aria-label="Hızlı işi kaydet"
-                class="md:col-span-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                Kaydet
-              </button>
-            </div>
-          </form>
-
-          <!-- Nerede Kaldık? Odak Kartı -->
-          <div id="focusWrap" class="hidden bg-gradient-to-br from-indigo-50/90 via-white to-white dark:from-indigo-950/35 dark:via-zinc-900 dark:to-zinc-900 border border-indigo-200/80 dark:border-indigo-900/50 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                <h3 class="text-sm font-semibold">Nerede Kaldık? &amp; Öncelikli Açık İşler</h3>
-              </div>
-              <button type="button" data-go-tab="tasks" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Tümü →</button>
-            </div>
-            <div id="focusList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-          </div>
-
-          <!-- KPI Kartları -->
-          <div id="kpiGrid" class="grid grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
-
-          <!-- Grafikler: Son 7 Gün + Uygulama Dağılımı -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-7 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm flex flex-col">
-              <div class="flex items-center justify-between mb-4">
-                <div>
-                  <h3 class="text-sm font-semibold">Son 7 Gün — Çalışma Ritmi</h3>
-                  <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Günlük harcanan toplam saat</p>
-                </div>
-                <span id="goalTag" class="text-xs font-medium px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 tabular-nums"></span>
-              </div>
-              <div id="weeklyChart" class="flex-1 flex items-end justify-between gap-2 sm:gap-3 min-h-[168px] pt-2 relative"></div>
-            </div>
-
-            <div class="lg:col-span-5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm flex flex-col">
-              <div class="flex items-center justify-between mb-4">
-                <div>
-                  <h3 class="text-sm font-semibold">Uygulama Dağılımı</h3>
-                  <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Toplam saat payı</p>
-                </div>
-                <button type="button" data-go-tab="apps" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Envanter →</button>
-              </div>
-              <div id="appBreakdown" class="space-y-3 my-auto"></div>
-            </div>
-          </div>
-
-          <!-- Bugünkü & Son Hareketler -->
-          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-semibold">Son Kaydedilen İşler</h3>
-              <button type="button" data-go-tab="tasks" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Tümünü yönet →</button>
-            </div>
-            <div id="recentTasksList" class="divide-y divide-zinc-100 dark:divide-zinc-800/80"></div>
-          </div>
-        </section>
-
-        <!-- ==================== SEKME 2: İŞ TAKİBİ ==================== -->
-        <section id="tab-tasks" class="hidden space-y-4">
-          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm space-y-3">
-            <!-- Uygulama Çipleri + Görünüm Seçici -->
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div id="appFilterChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-              <div class="inline-flex rounded-xl border border-zinc-200 dark:border-zinc-700 p-0.5 bg-zinc-100 dark:bg-zinc-950 shrink-0" role="group" aria-label="Görünüm seçici">
-                <button id="viewTableBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium">Tablo</button>
-                <button id="viewBoardBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium">Pano</button>
-                <button id="viewTimelineBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium">Akış</button>
-              </div>
-            </div>
-
-            <!-- Arama + Detay Filtreler -->
-            <div class="grid grid-cols-2 md:grid-cols-12 gap-2">
-              <div class="col-span-2 md:col-span-4 relative">
-                <input id="fSearch" type="search" placeholder="İş, not veya engel ara... (/)" aria-label="İşlerde ara"
-                  class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
-              </div>
-              <select id="fStatus" aria-label="Duruma göre filtrele" class="md:col-span-2 px-2.5 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-              <select id="fCategory" aria-label="Kategoriye göre filtrele" class="md:col-span-2 px-2.5 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-              <select id="fOwner" aria-label="Sorumluya göre filtrele" class="md:col-span-2 px-2.5 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-              <select id="fDateRange" aria-label="Tarih aralığı filtresi" class="md:col-span-2 px-2.5 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="all">Tüm Tarihler</option>
-                <option value="today">Bugün</option>
-                <option value="7d">Son 7 Gün</option>
-                <option value="30d">Son 30 Gün</option>
-              </select>
-            </div>
-            <!-- Gizli uyumluluk select'i (uygulama çipleriyle senkron) -->
-            <select id="fApp" class="hidden" aria-hidden="true"></select>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="filterSummary" class="tabular-nums font-medium"></span>
-                <div class="inline-flex gap-1" role="group" aria-label="Hızlı durum filtresi">
-                  <button type="button" data-quick-status="" class="qs-btn px-2 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700 hover:border-indigo-400">Tümü</button>
-                  <button type="button" data-quick-status="__OPEN__" class="qs-btn px-2 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700 hover:border-indigo-400">Açık</button>
-                  <button type="button" data-quick-status="Bloklandı" class="qs-btn px-2 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700 hover:border-red-400">Bloklu</button>
-                  <button type="button" data-quick-status="Tamamlandı" class="qs-btn px-2 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700 hover:border-emerald-400">Biten</button>
-                </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <button id="btnClearFilters" type="button" class="hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">Temizle</button>
-                <button id="btnExportCsv" type="button" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">CSV İndir</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tablo -->
-          <div id="tasksTableWrap" class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-zinc-50 dark:bg-zinc-900/80 border-b border-zinc-200 dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  <tr>
-                    <th class="py-3 pl-4 pr-2 w-10"><span class="sr-only">Tamamlandı</span></th>
-                    <th class="py-3 px-3 font-semibold">Tarih</th>
-                    <th class="py-3 px-3 font-semibold">Uygulama</th>
-                    <th class="py-3 px-3 font-semibold">İş &amp; Not</th>
-                    <th class="py-3 px-3 font-semibold">Durum</th>
-                    <th class="py-3 px-3 font-semibold hidden md:table-cell">Sorumlu</th>
-                    <th class="py-3 px-3 font-semibold text-right">Saat</th>
-                    <th class="py-3 pr-4 pl-2 font-semibold text-right w-20">İşlem</th>
-                  </tr>
-                </thead>
-                <tbody id="tasksTableBody" class="divide-y divide-zinc-100 dark:divide-zinc-800/80"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Sürükle-Bırak Kanban Pano -->
-          <div id="tasksBoardWrap" class="hidden grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-3 items-start"></div>
-
-          <!-- Günlük Zaman Akışı -->
-          <div id="tasksTimelineWrap" class="hidden space-y-4"></div>
-        </section>
-
-        <!-- ==================== SEKME 3: UYGULAMALAR ==================== -->
-        <section id="tab-apps" class="hidden space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base font-semibold">Uygulama Envanteri</h3>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400">Her projenin ilerleyişi, toplam eforu ve son bıraktığınız not.</p>
-            </div>
-            <button id="btnNewApp" type="button" aria-label="Yeni uygulama ekle"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              + Uygulama Ekle
-            </button>
-          </div>
-          <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-        </section>
-
-        <!-- ==================== SEKME 4: GÜNLÜK RAPOR ==================== -->
-        <section id="tab-report" class="hidden space-y-4">
-          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-1.5">
-                <button id="btnReportPrev" type="button" aria-label="Önceki gün" class="px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800">‹</button>
-                <input id="reportDate" type="date" aria-label="Rapor tarihi"
-                  class="px-3 py-1.5 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                <button id="btnReportNext" type="button" aria-label="Sonraki gün" class="px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800">›</button>
-                <button id="btnReportToday" type="button" class="px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">Bugün</button>
-              </div>
-              <div class="flex items-center gap-2">
-                <select id="reportFormat" aria-label="Rapor formatı" class="px-2.5 py-2 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="whatsapp">WhatsApp / Kısa</option>
-                  <option value="detailed">Detaylı / E-posta</option>
-                  <option value="markdown">Markdown</option>
-                </select>
-                <button id="btnCopyReport" type="button" aria-label="Özeti panoya kopyala"
-                  class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  Özeti Kopyala
-                </button>
-              </div>
-            </div>
-
-            <div id="reportSummaryPills" class="flex flex-wrap gap-2"></div>
-
-            <textarea id="reportText" readonly rows="13" aria-label="Günlük özet metni"
-              class="w-full p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-          </div>
-        </section>
-
-      </main>
-    </div>
-  </div>
-
-  <!-- Mobil Alt Sekme Çubuğu -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 border-t border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur grid grid-cols-4" aria-label="Mobil alt menü">
-    <button type="button" data-tab="overview" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-      Özet
-    </button>
-    <button type="button" data-tab="tasks" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-      İşler
-    </button>
-    <button type="button" data-tab="apps" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-      Uygulama
-    </button>
-    <button type="button" data-tab="report" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-      Rapor
-    </button>
-  </nav>
-
-  <!-- Sağdan Açılan İş Çekmecesi (Slide-Over Drawer) -->
-  <div id="taskModal" class="hidden fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
-    <div class="fixed inset-0" data-close="taskModal" aria-hidden="true"></div>
-    <div class="drawer-panel relative w-full max-w-lg bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 h-full flex flex-col shadow-2xl">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
-        <div>
-          <h3 id="taskModalTitle" class="font-semibold text-base">Yeni İş Kaydı</h3>
-          <p id="taskMetaLine" class="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums"></p>
-        </div>
+    <!-- ==================== 3. GÜNLÜK ÖZET ==================== -->
+    <section id="tab-report" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
-          <button id="btnCopySingleTask" type="button" aria-label="İş özetini kopyala" title="Özeti kopyala" class="hidden p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-          </button>
-          <button type="button" data-close="taskModal" aria-label="Kapat" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
+          <button id="btnReportPrev" type="button" aria-label="Önceki gün" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">‹</button>
+          <input id="reportDate" type="date" aria-label="Tarih" class="px-3 py-1.5 text-sm rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="btnReportNext" type="button" aria-label="Sonraki gün" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">›</button>
         </div>
+        <button id="btnCopyReport" type="button" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          Kopyala
+        </button>
+      </div>
+      <textarea id="reportText" readonly rows="12" aria-label="Günlük özet"
+        class="w-full p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm leading-relaxed focus:outline-none shadow-sm"></textarea>
+    </section>
+
+  </main>
+
+  <!-- Sade İş Düzenleme Çekmecesi -->
+  <div id="taskModal" class="hidden fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="fixed inset-0" data-close="taskModal" aria-hidden="true"></div>
+    <div class="relative w-full max-w-md bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 h-full flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 id="taskModalTitle" class="font-semibold text-sm">İşi Düzenle</h3>
+        <button type="button" data-close="taskModal" aria-label="Kapat" class="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
       </div>
 
       <form id="taskForm" class="flex-1 overflow-y-auto p-5 space-y-4">
         <input id="tId" type="hidden" />
+        <input id="tCategory" type="hidden" />
+        <input id="tPriority" type="hidden" />
+        <input id="tOwner" type="hidden" />
 
-        <!-- Tek Tık Durum Şeridi -->
+        <div id="tStatusPills" class="flex flex-wrap gap-1.5"></div>
+        <select id="tStatus" class="hidden" aria-hidden="true"></select>
+
         <div>
-          <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">Durum</span>
-          <div id="tStatusPills" class="flex flex-wrap gap-1.5"></div>
-          <select id="tStatus" class="hidden" aria-hidden="true"></select>
+          <label for="tTitle" class="block text-xs text-zinc-500 mb-1">Başlık</label>
+          <input id="tTitle" type="text" required class="w-full px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
-        <div>
-          <label for="tTitle" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">İş Başlığı *</label>
-          <input id="tTitle" type="text" required placeholder="Kısa ve net iş başlığı" class="w-full px-3.5 py-2.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="tApp" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Uygulama *</label>
+            <label for="tApp" class="block text-xs text-zinc-500 mb-1">Uygulama</label>
             <select id="tApp" required class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
           </div>
           <div>
-            <label for="tDate" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Tarih *</label>
+            <label for="tDate" class="block text-xs text-zinc-500 mb-1">Tarih</label>
             <input id="tDate" type="date" required class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div>
-            <label for="tCategory" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Kategori</label>
-            <select id="tCategory" class="w-full px-2.5 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-          </div>
-          <div>
-            <label for="tPriority" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Öncelik</label>
-            <select id="tPriority" class="w-full px-2.5 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-          </div>
-          <div class="col-span-2 sm:col-span-1">
-            <label for="tHours" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Süre (saat)</label>
-            <input id="tHours" type="number" min="0" max="24" step="0.5" value="1" class="w-full px-2.5 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
+        <div>
+          <label for="tDetail" class="block text-xs text-zinc-500 mb-1">Not / Nerede Kaldık?</label>
+          <textarea id="tDetail" rows="4" placeholder="Kısa not..." class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
         </div>
 
         <div>
-          <label for="tDetail" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Detay / Nerede Kaldık?</label>
-          <textarea id="tDetail" rows="4" placeholder="Ne yapıldı, hangi karar alındı, sıradaki adım ne?" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+          <label for="tBlocker" class="block text-xs text-zinc-500 mb-1">Engel (varsa)</label>
+          <input id="tBlocker" type="text" placeholder="Beklenen onay veya eksik bilgi" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
-        <div>
-          <label for="tBlocker" class="block text-xs font-medium text-red-600 dark:text-red-400 mb-1">Engel / Beklenen Onay (varsa)</label>
-          <input id="tBlocker" type="text" placeholder="Örn: API anahtarı veya kullanıcı onayı bekleniyor" class="w-full px-3.5 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-red-500" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="tOwner" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Sorumlu</label>
-            <select id="tOwner" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        <details class="text-xs text-zinc-500">
+          <summary class="cursor-pointer hover:text-zinc-800 dark:hover:text-zinc-200 py-1">Ek bilgiler (süre, bağlantı)</summary>
+          <div class="pt-2.5 grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="tHours" class="block text-[11px] mb-1">Süre (saat)</label>
+              <input id="tHours" type="number" min="0" max="24" step="0.5" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 tabular-nums" />
+            </div>
+            <div class="col-span-2">
+              <label for="tLink" class="block text-[11px] mb-1">Bağlantı (URL)</label>
+              <input id="tLink" type="url" placeholder="https://..." class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950" />
+            </div>
           </div>
-          <div>
-            <label for="tLink" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Bağlantı (PR / Demo URL)</label>
-            <input id="tLink" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
+        </details>
       </form>
 
-      <div class="px-5 py-3.5 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2 bg-zinc-50/70 dark:bg-zinc-950/60 shrink-0">
-        <button id="btnDeleteTask" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40">Kaydı Sil</button>
+      <div class="px-5 py-3.5 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+        <button id="btnDeleteTask" type="button" class="text-xs font-medium text-red-600 dark:text-red-400 hover:underline">Sil</button>
         <div class="flex items-center gap-2 ml-auto">
-          <button type="button" data-close="taskModal" class="px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">İptal</button>
-          <button id="btnSaveTask" type="submit" form="taskForm" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">Kaydet</button>
+          <button type="button" data-close="taskModal" class="px-3.5 py-1.5 rounded-lg text-sm text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">İptal</button>
+          <button id="btnSaveTask" type="submit" form="taskForm" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Kaydet</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Uygulama Modal -->
-  <div id="appModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
+  <div id="appModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
     <div class="fixed inset-0" data-close="appModal" aria-hidden="true"></div>
-    <div class="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl">
+    <div class="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm shadow-2xl">
       <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
-        <h3 id="appModalTitle" class="font-semibold text-base">Yeni Uygulama</h3>
-        <button type="button" data-close="appModal" aria-label="Kapat" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
+        <h3 id="appModalTitle" class="font-semibold text-sm">Uygulama</h3>
+        <button type="button" data-close="appModal" aria-label="Kapat" class="p-1 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
       </div>
       <form id="appForm" class="p-5 space-y-3.5">
         <input id="aId" type="hidden" />
+        <input id="aCategory" type="hidden" value="Web Uygulaması" />
+        <input id="aOwner" type="hidden" />
         <div>
-          <label for="aName" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Uygulama Adı *</label>
-          <input id="aName" type="text" required placeholder="Örn: Müşteri Portalı" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="aCategory" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Tür</label>
-            <select id="aCategory" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-          </div>
-          <div>
-            <label for="aStatus" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Durum</label>
-            <select id="aStatus" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-          </div>
+          <label for="aName" class="block text-xs text-zinc-500 mb-1">Ad *</label>
+          <input id="aName" type="text" required placeholder="Örn: Momentum CRM" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label for="aOwner" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Sorumlu</label>
-          <select id="aOwner" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          <label for="aStatus" class="block text-xs text-zinc-500 mb-1">Durum</label>
+          <select id="aStatus" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
         </div>
         <div>
-          <label for="aUrl" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Repo / Canlı URL</label>
-          <input id="aUrl" type="url" placeholder="https://github.com/..." class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="aNotes" class="block text-xs text-zinc-500 mb-1">Kısa not</label>
+          <input id="aNotes" type="text" placeholder="Opsiyonel" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label for="aNotes" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Kısa Açıklama / Hedef</label>
-          <textarea id="aNotes" rows="2" placeholder="Uygulamanın amacı veya güncel odağı" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <label for="aUrl" class="block text-xs text-zinc-500 mb-1">Link (opsiyonel)</label>
+          <input id="aUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div class="flex items-center justify-between pt-2">
-          <button id="btnDeleteApp" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40">Uygulamayı Sil</button>
+          <button id="btnDeleteApp" type="button" class="hidden text-xs font-medium text-red-600 hover:underline">Sil</button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" data-close="appModal" class="px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">İptal</button>
-            <button id="btnSaveApp" type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">Kaydet</button>
+            <button type="button" data-close="appModal" class="px-3 py-1.5 rounded-lg text-sm text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">İptal</button>
+            <button id="btnSaveApp" type="submit" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Kaydet</button>
           </div>
         </div>
       </form>
@@ -553,132 +250,91 @@
   </div>
 
   <!-- Ayarlar Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="fixed inset-0" data-close="settingsModal" aria-hidden="true"></div>
-    <div class="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl">
+    <div class="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm shadow-2xl">
       <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
-        <h3 id="settingsModalTitle" class="font-semibold text-base">CRM Ayarları</h3>
-        <button type="button" data-close="settingsModal" aria-label="Kapat" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
+        <h3 id="settingsModalTitle" class="font-semibold text-sm">Ayarlar</h3>
+        <button type="button" data-close="settingsModal" aria-label="Kapat" class="p-1 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
       </div>
       <form id="settingsForm" class="p-5 space-y-3.5">
         <div>
-          <label for="sBrand" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Marka / Başlık</label>
+          <label for="sBrand" class="block text-xs text-zinc-500 mb-1">Başlık</label>
           <input id="sBrand" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label for="sGoal" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Günlük Hedef Süre (saat)</label>
-          <input id="sGoal" type="number" min="1" max="24" step="0.5" required class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="sMembers" class="block text-xs text-zinc-500 mb-1">Ekip (virgülle)</label>
+          <input id="sMembers" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <div>
-          <label for="sMembers" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Ekip Üyeleri (virgülle ayırın)</label>
-          <input id="sMembers" type="text" placeholder="Yönetici, Geliştirici 1, Geliştirici 2" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label for="sDefaultOwner" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Varsayılan Sorumlu</label>
-          <input id="sDefaultOwner" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-2">
-          <button id="btnOpenConnect" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40">API Bağlantısı</button>
+        <div class="flex items-center justify-between pt-2">
+          <button id="btnOpenConnect" type="button" class="hidden text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">API Bağlantısı</button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" data-close="settingsModal" class="px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">İptal</button>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">Kaydet</button>
+            <button type="button" data-close="settingsModal" class="px-3 py-1.5 rounded-lg text-sm text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">İptal</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Kaydet</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- API Bağlantı Modal (GitHub Pages Modu) -->
-  <div id="connectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="connectModalTitle">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl">
+  <!-- Bağlantı Modal -->
+  <div id="connectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="connectModalTitle">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm shadow-2xl">
       <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
         <div class="flex items-center gap-2.5">
-          <img src="https://suleyman-ismail.github.io/DevLog_CRM/logo-192.png" alt="DevLog CRM" class="w-8 h-8 rounded-lg object-cover shadow-sm shrink-0" />
-          <h3 id="connectModalTitle" class="font-semibold text-base">Google E-Tablo Bağlantısı</h3>
+          <img src="https://suleyman-ismail.github.io/DevLog_CRM/logo-192.png" alt="DevLog CRM" class="w-7 h-7 rounded-lg object-cover shrink-0" />
+          <h3 id="connectModalTitle" class="font-semibold text-sm">Bağlantı</h3>
         </div>
-        <button type="button" data-close="connectModal" aria-label="Kapat" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
+        <button type="button" data-close="connectModal" aria-label="Kapat" class="p-1 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
       </div>
-      <form id="connectForm" class="p-5 space-y-3.5">
-        <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">Verileriniz kendi Google E-Tablo'nuzdan şifre korumalı API ile okunur. Bilgiler yalnızca bu cihazın tarayıcısında saklanır.</p>
-        <div id="connectError" class="hidden rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 p-3 text-xs text-red-700 dark:text-red-300"></div>
+      <form id="connectForm" class="p-5 space-y-3">
+        <div id="connectError" class="hidden rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 px-3 py-2 text-xs text-red-700 dark:text-red-300"></div>
         <div>
-          <label for="cUrl" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Apps Script Web App URL (/exec) *</label>
+          <label for="cUrl" class="block text-xs text-zinc-500 mb-1">Web App URL (/exec)</label>
           <input id="cUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label for="cToken" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">API Erişim Şifresi (Token) *</label>
-          <input id="cToken" type="password" required placeholder="E-Tablo menüsünden tanımladığınız şifre" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="cToken" class="block text-xs text-zinc-500 mb-1">API Şifresi</label>
+          <input id="cToken" type="password" required placeholder="Şifreniz" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <div class="flex items-center justify-between pt-2 gap-2">
-          <div class="flex items-center gap-1.5">
-            <button id="btnUseDemo" type="button" class="px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">Önizleme</button>
-            <button id="btnDisconnect" type="button" class="hidden px-2.5 py-2 rounded-lg text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40">Çıkış</button>
+        <div class="flex items-center justify-between pt-2">
+          <div class="flex items-center gap-2">
+            <button id="btnUseDemo" type="button" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">Önizleme</button>
+            <button id="btnDisconnect" type="button" class="hidden text-xs font-medium text-red-600 hover:underline">Çıkış</button>
           </div>
-          <button id="btnConnect" type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">Bağlan</button>
+          <button type="submit" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Bağlan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Toast Bildirim -->
-  <div id="toast" class="hidden fixed bottom-20 lg:bottom-5 right-5 z-[60] px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium shadow-xl"></div>
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-medium shadow-lg"></div>
 
   <script>
     (function () {
       'use strict';
 
       const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-
-      const TAB_META = {
-        overview: { title: 'Bugün & Özet' },
-        tasks: { title: 'İş Takibi' },
-        apps: { title: 'Uygulamalar' },
-        report: { title: 'Günlük Rapor' }
-      };
-
-      const APP_COLORS = [
-        'bg-indigo-600', 'bg-emerald-600', 'bg-sky-600', 'bg-violet-600', 'bg-amber-600', 'bg-rose-600'
-      ];
-
-      const STATUS_STYLES = {
-        'Planlandı': 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
-        'Devam Ediyor': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
-        'İncelemede': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-        'Tamamlandı': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-        'Bloklandı': 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
-      };
-
-      const APP_STATUS_STYLES = {
-        'Aktif': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-        'Geliştirmede': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300',
-        'Bakımda': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-        'Arşiv': 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
-      };
-
-      const PRIORITY_DOTS = {
-        'Yüksek': 'bg-red-500',
-        'Orta': 'bg-amber-500',
-        'Düşük': 'bg-zinc-400'
-      };
-
       const TR_MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+      const COLORS = ['bg-indigo-600', 'bg-emerald-600', 'bg-sky-600', 'bg-violet-600', 'bg-amber-600', 'bg-rose-600'];
+      const SIMPLE_STATUSES = ['Planlandı', 'Devam Ediyor', 'Bloklandı', 'Tamamlandı'];
 
       const state = {
-        activeTab: 'overview',
-        taskView: localStorage.getItem('devlog_task_view') || 'table',
+        activeTab: 'tasks',
+        filterApp: '',
+        showMode: 'open',
         serverDate: new Date().toISOString().slice(0, 10),
-        dragTaskId: null,
         enums: {
-          TASK_CATEGORIES: ['Özellik', 'Hata Düzeltme', 'Tasarım / UI', 'Altyapı / Deploy', 'Test / QA', 'Dokümantasyon', 'Toplantı / Planlama'],
+          TASK_CATEGORIES: ['Özellik', 'Hata Düzeltme', 'Tasarım / UI', 'Altyapı / Deploy'],
           TASK_STATUSES: ['Planlandı', 'Devam Ediyor', 'İncelemede', 'Tamamlandı', 'Bloklandı'],
           TASK_PRIORITIES: ['Yüksek', 'Orta', 'Düşük'],
-          APP_STATUSES: ['Aktif', 'Geliştirmede', 'Bakımda', 'Arşiv'],
-          APP_CATEGORIES: ['Web Uygulaması', 'SaaS / CRM', 'Mobil Uygulama', 'Otomasyon / Script', 'API / Backend']
+          APP_STATUSES: ['Aktif', 'Geliştirmede', 'Bakımda', 'Arşiv']
         },
         settings: {
           marka_adi: 'DevLog CRM',
           gunluk_hedef_saat: 8,
-          ekip_uyeleri: ['Yönetici', 'Geliştirici 1', 'Geliştirici 2'],
+          ekip_uyeleri: ['Yönetici'],
           varsayilan_sorumlu: 'Yönetici'
         },
         apps: [],
@@ -688,23 +344,21 @@
 
       function el(id) { return document.getElementById(id); }
 
-      function escapeHtml(str) {
-        return String(str === null || str === undefined ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+      function esc(s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
       function safeHref(url) {
         const s = String(url || '').trim();
-        return /^https?:\/\//i.test(s) ? escapeHtml(s) : '';
+        return /^https?:\/\//i.test(s) ? esc(s) : '';
       }
 
-      function fmtHours(n) {
-        const v = Number(n) || 0;
-        return Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
+      function shortDate(d) {
+        if (!d || d.length < 10) return d || '';
+        const p = d.split('-');
+        return Number(p[2]) + ' ' + (TR_MONTHS[Number(p[1]) - 1] || p[1]);
       }
 
       function shiftDate(dateStr, days) {
@@ -714,57 +368,25 @@
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
 
-      function shortDate(dateStr) {
-        if (!dateStr || dateStr.length < 10) return dateStr || '';
-        const p = dateStr.split('-');
-        return Number(p[2]) + ' ' + (TR_MONTHS[Number(p[1]) - 1] || p[1]);
-      }
-
-      function prettyDay(dateStr) {
-        if (dateStr === state.serverDate) return 'Bugün · ' + shortDate(dateStr);
-        if (dateStr === shiftDate(state.serverDate, -1)) return 'Dün · ' + shortDate(dateStr);
-        return shortDate(dateStr) + ' ' + (dateStr || '').slice(0, 4);
-      }
-
-      function appColor(appId) {
-        const str = String(appId || 'x');
-        let hash = 0;
-        for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) % APP_COLORS.length;
-        return APP_COLORS[Math.abs(hash) % APP_COLORS.length];
-      }
-
-      function appInitials(name) {
-        const parts = String(name || 'PR').trim().split(/\s+/);
-        return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : String(name || 'PR').slice(0, 2).toUpperCase();
+      function colorFor(id) {
+        const s = String(id || 'x');
+        let h = 0;
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % COLORS.length;
+        return COLORS[Math.abs(h) % COLORS.length];
       }
 
       let toastTimer = null;
-      function showToast(msg, isError) {
+      function toast(msg, isErr) {
         const t = el('toast');
         t.textContent = msg;
-        t.className = 'fixed bottom-20 lg:bottom-5 right-5 z-[60] px-4 py-2.5 rounded-xl text-sm font-medium shadow-xl ' +
-          (isError ? 'bg-red-600 text-white' : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900');
+        t.className = 'fixed bottom-5 right-5 z-[60] px-4 py-2 rounded-xl text-xs font-medium shadow-lg ' +
+          (isErr ? 'bg-red-600 text-white' : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2500);
+        toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2200);
       }
 
-      function copyText(text, successMsg) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () { showToast(successMsg); });
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast(successMsg);
-        }
-      }
-
-      /* =========================================================
-       * Sunucu / API Bağlantısı
-       * ========================================================= */
+      function openModal(id) { el(id).classList.remove('hidden'); }
+      function closeModal(id) { el(id).classList.add('hidden'); }
 
       function getApiConfig() {
         return {
@@ -778,11 +400,9 @@
         const args = Array.prototype.slice.call(arguments, 1);
         if (IS_GAS) {
           return new Promise(function (resolve, reject) {
-            const runner = google.script.run
-              .withSuccessHandler(resolve)
-              .withFailureHandler(function (err) {
-                reject(new Error(err && err.message ? err.message : String(err)));
-              });
+            const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) {
+              reject(new Error(e && e.message ? e.message : String(e)));
+            });
             runner[fnName].apply(runner, args);
           });
         }
@@ -795,24 +415,22 @@
           body: JSON.stringify({ token: cfg.token, action: fnName, args: args }),
           redirect: 'follow'
         })
-          .then(function (resp) {
-            if (!resp.ok) throw new Error('Sunucu yanıtı: HTTP ' + resp.status);
-            return resp.json();
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
           })
-          .then(function (data) {
-            if (!data || data.ok === false) {
-              const err = new Error((data && data.error) || 'API hatası.');
-              err.code = data && data.code;
+          .then(function (d) {
+            if (!d || d.ok === false) {
+              const err = new Error((d && d.error) || 'API hatası');
+              err.code = d && d.code;
               throw err;
             }
-            return data;
+            return d;
           });
       }
 
       function mockServer(fnName, args) {
         const today = state.serverDate;
-        const yest = shiftDate(today, -1);
-        const two = shiftDate(today, -2);
         if (fnName === 'getBootstrapData') {
           return Promise.resolve({
             ok: true,
@@ -820,27 +438,21 @@
             enums: state.enums,
             settings: state.settings,
             apps: [
-              { id: 'APP-DEMO-1', ad: 'Web Portalı', kategori: 'Web Uygulaması', durum: 'Aktif', sorumlu: 'Yönetici', repo_url: '', notlar: 'Önizleme kaydı — müşteri ve teklif akışı' },
-              { id: 'APP-DEMO-2', ad: 'Mobil Saha App', kategori: 'Mobil Uygulama', durum: 'Geliştirmede', sorumlu: 'Geliştirici 1', repo_url: '', notlar: 'Önizleme kaydı — çevrimdışı form senkronizasyonu' },
-              { id: 'APP-DEMO-3', ad: 'Otomasyon Scriptleri', kategori: 'Otomasyon / Script', durum: 'Bakımda', sorumlu: 'Geliştirici 2', repo_url: '', notlar: 'Önizleme kaydı — günlük rapor servisleri' }
+              { id: 'APP-1', ad: 'Web Portalı', durum: 'Aktif', notlar: 'Ana web uygulaması' },
+              { id: 'APP-2', ad: 'Mobil Uygulama', durum: 'Geliştirmede', notlar: 'Saha uygulaması' }
             ],
             tasks: [
-              { id: 'IS-DEMO-1', tarih: today, uygulama_id: 'APP-DEMO-1', uygulama_adi: 'Web Portalı', baslik: 'Liste ekranı filtre ve koyu mod iyileştirmesi', kategori: 'Tasarım / UI', durum: 'Tamamlandı', oncelik: 'Yüksek', sure_saat: 2.5, sorumlu: 'Yönetici', detay: 'Mobil görünüm rahatlatıldı, zebra satırlar eklendi.', engel_notu: '', link: '' },
-              { id: 'IS-DEMO-2', tarih: today, uygulama_id: 'APP-DEMO-2', uygulama_adi: 'Mobil Saha App', baslik: 'Çevrimdışı fotoğraf yükleme akışı', kategori: 'Özellik', durum: 'Devam Ediyor', oncelik: 'Yüksek', sure_saat: 3, sorumlu: 'Geliştirici 1', detay: 'KALDIĞIMIZ YER: Görsel sıkıştırma bitti, yeniden deneme kuyruğu eklenecek.', engel_notu: 'Test cihazı izni bekleniyor.', link: '' },
-              { id: 'IS-DEMO-3', tarih: today, uygulama_id: 'APP-DEMO-1', uygulama_adi: 'Web Portalı', baslik: 'Çok dilli sözlük anahtarlarının tamamlanması', kategori: 'Özellik', durum: 'Planlandı', oncelik: 'Yüksek', sure_saat: 1, sorumlu: 'Yönetici', detay: 'KALDIĞIMIZ YER: Giriş ve menü tamamlandı, ayarlar ekranı çevrilecek.', engel_notu: '', link: '' },
-              { id: 'IS-DEMO-4', tarih: yest, uygulama_id: 'APP-DEMO-3', uygulama_adi: 'Otomasyon Scriptleri', baslik: 'Günlük özet PDF karakter hatası düzeltildi', kategori: 'Hata Düzeltme', durum: 'Tamamlandı', oncelik: 'Orta', sure_saat: 2, sorumlu: 'Geliştirici 2', detay: 'UTF-8 font desteği eklendi.', engel_notu: '', link: '' },
-              { id: 'IS-DEMO-5', tarih: two, uygulama_id: 'APP-DEMO-1', uygulama_adi: 'Web Portalı', baslik: 'Haftalık yedekleme kontrolü', kategori: 'Altyapı / Deploy', durum: 'Tamamlandı', oncelik: 'Düşük', sure_saat: 1.5, sorumlu: 'Yönetici', detay: 'Yedekler sorunsuz çalışıyor.', engel_notu: '', link: '' }
+              { id: 'IS-1', tarih: today, uygulama_id: 'APP-2', uygulama_adi: 'Mobil Uygulama', baslik: 'Fotoğraf yükleme akışı', durum: 'Devam Ediyor', detay: 'Yeniden deneme eklenecek.', engel_notu: '', sure_saat: 2 },
+              { id: 'IS-2', tarih: today, uygulama_id: 'APP-1', uygulama_adi: 'Web Portalı', baslik: 'Çok dilli metin kontrolü', durum: 'Planlandı', detay: 'Ayarlar ekranı kaldı.', engel_notu: '', sure_saat: 1 },
+              { id: 'IS-3', tarih: today, uygulama_id: 'APP-1', uygulama_adi: 'Web Portalı', baslik: 'Arayüz sadeleştirmesi', durum: 'Tamamlandı', detay: '', engel_notu: '', sure_saat: 1.5 }
             ]
           });
         }
         if (fnName === 'saveTask') {
           const p = Object.assign({}, args[0]);
           p.id = p.id || ('IS-' + Date.now());
-          const foundApp = state.apps.find(function (a) { return a.id === p.uygulama_id; });
-          p.uygulama_adi = foundApp ? foundApp.ad : (p.uygulama_adi || 'Genel');
-          p.sure_saat = Number(p.sure_saat) || 0;
-          p.guncelleme_zamani = new Date().toISOString();
-          p.olusturma_zamani = p.olusturma_zamani || p.guncelleme_zamani;
+          const a = state.apps.find(function (x) { return x.id === p.uygulama_id; });
+          p.uygulama_adi = a ? a.ad : 'Genel';
           return Promise.resolve({ ok: true, task: p });
         }
         if (fnName === 'updateTaskStatus') return Promise.resolve({ ok: true, id: args[0], durum: args[1] });
@@ -855,47 +467,19 @@
         return Promise.resolve({ ok: true });
       }
 
-      /* =========================================================
-       * Tema & Yükleme
-       * ========================================================= */
-
       function initTheme() {
-        const saved = localStorage.getItem('devlog_theme');
-        if (saved === 'dark') document.documentElement.classList.add('dark');
-        else if (saved === 'light') document.documentElement.classList.remove('dark');
+        const s = localStorage.getItem('devlog_theme');
+        if (s === 'dark') document.documentElement.classList.add('dark');
+        else if (s === 'light') document.documentElement.classList.remove('dark');
       }
 
-      function toggleTheme() {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('devlog_theme', isDark ? 'dark' : 'light');
-      }
-
-      function updateConnectionStatus(usingMock, isError) {
-        const dot = el('connDot');
-        const lbl = el('connLabel');
-        if (isError) {
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-red-500';
-          lbl.textContent = 'Bağlantı hatası';
-        } else if (usingMock) {
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-          lbl.textContent = 'Önizleme modu';
-        } else {
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-          lbl.textContent = IS_GAS ? 'Apps Script · Canlı' : 'Sheets API · Canlı';
-        }
-      }
-
-      function openConnectModal(errorMsg) {
+      function openConnect(errMsg) {
         const cfg = getApiConfig();
         el('cUrl').value = cfg.url;
         el('cToken').value = cfg.token;
         el('btnDisconnect').classList.toggle('hidden', !(cfg.url || cfg.token));
-        if (errorMsg) {
-          el('connectError').textContent = errorMsg;
-          el('connectError').classList.remove('hidden');
-        } else {
-          el('connectError').classList.add('hidden');
-        }
+        el('connectError').textContent = errMsg || '';
+        el('connectError').classList.toggle('hidden', !errMsg);
         openModal('connectModal');
       }
 
@@ -903,16 +487,13 @@
         const cfg = getApiConfig();
         if (!IS_GAS) {
           el('btnOpenConnect').classList.remove('hidden');
-          el('sideConnectBtn').classList.remove('hidden');
           el('btnBannerConnect').classList.remove('hidden');
-          if (!cfg.demo && (!cfg.url || !cfg.token)) {
-            openConnectModal('');
-          }
+          if (!cfg.demo && (!cfg.url || !cfg.token)) openConnect('');
         }
         el('loadingBanner').classList.remove('hidden');
         el('errorBanner').classList.add('hidden');
         el('refreshIcon').classList.add('animate-spin');
-        ['overview', 'tasks', 'apps', 'report'].forEach(function (t) { el('tab-' + t).classList.add('hidden'); });
+        ['tasks', 'apps', 'report'].forEach(function (t) { el('tab-' + t).classList.add('hidden'); });
 
         callServer('getBootstrapData')
           .then(function (data) {
@@ -921,702 +502,225 @@
             state.settings = data.settings || state.settings;
             state.apps = data.apps || [];
             state.tasks = data.tasks || [];
-            if (!state.lastAppId && state.apps.length > 0) state.lastAppId = state.apps[0].id;
+            if (!state.lastAppId && state.apps.length) state.lastAppId = state.apps[0].id;
 
-            const usingMock = !IS_GAS && (cfg.demo || !cfg.url || !cfg.token);
-            el('previewBadge').classList.toggle('hidden', !usingMock);
-            updateConnectionStatus(usingMock, false);
-
-            const brand = state.settings.marka_adi || 'DevLog CRM';
-            el('brandTitleDesktop').textContent = brand;
-            document.title = brand + ' — Günlük Uygulama İş Takibi';
-            el('pageSubtitle').textContent = prettyDay(state.serverDate);
+            const mock = !IS_GAS && (cfg.demo || !cfg.url || !cfg.token);
+            el('previewBadge').classList.toggle('hidden', !mock);
+            el('brandTitle').textContent = state.settings.marka_adi || 'DevLog CRM';
+            document.title = state.settings.marka_adi || 'DevLog CRM';
             el('reportDate').value = el('reportDate').value || state.serverDate;
 
-            populateSelects();
+            fillAppSelects();
             el('loadingBanner').classList.add('hidden');
             switchTab(state.activeTab);
           })
           .catch(function (err) {
-            updateConnectionStatus(false, true);
             el('loadingBanner').classList.add('hidden');
-            el('errorText').textContent = 'Veriler yüklenemedi: ' + err.message;
+            el('errorText').textContent = err.message;
             el('errorBanner').classList.remove('hidden');
-            if (!IS_GAS && (err.code === 'UNAUTHORIZED' || err.code === 'SETUP_REQUIRED')) {
-              openConnectModal(err.message);
-            }
+            if (!IS_GAS && (err.code === 'UNAUTHORIZED' || err.code === 'SETUP_REQUIRED')) openConnect(err.message);
           })
           .finally(function () {
             el('refreshIcon').classList.remove('animate-spin');
           });
       }
 
-      function fillSelect(selectEl, items, includeAllLabel, selectedValue) {
-        if (!selectEl) return;
-        const opts = [];
-        if (includeAllLabel) opts.push('<option value="">' + escapeHtml(includeAllLabel) + '</option>');
-        items.forEach(function (item) {
-          const val = typeof item === 'string' ? item : item.value;
-          const lbl = typeof item === 'string' ? item : item.label;
-          opts.push('<option value="' + escapeHtml(val) + '">' + escapeHtml(lbl) + '</option>');
-        });
-        selectEl.innerHTML = opts.join('');
-        if (selectedValue !== undefined && selectedValue !== null) {
-          selectEl.value = selectedValue;
-        }
+      function fillAppSelects() {
+        const opts = state.apps.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.ad) + '</option>'; }).join('') ||
+          '<option value="APP-GENEL">Genel</option>';
+        el('qApp').innerHTML = opts;
+        el('tApp').innerHTML = opts;
+        if (state.lastAppId) { el('qApp').value = state.lastAppId; el('tApp').value = state.lastAppId; }
+
+        el('aStatus').innerHTML = (state.enums.APP_STATUSES || ['Aktif', 'Geliştirmede', 'Bakımda', 'Arşiv'])
+          .map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
       }
-
-      function populateSelects() {
-        const appItems = state.apps.map(function (a) { return { value: a.id, label: a.ad }; });
-        if (appItems.length === 0) appItems.push({ value: 'APP-GENEL', label: 'Genel' });
-
-        fillSelect(el('qApp'), appItems, null, state.lastAppId || appItems[0].value);
-        fillSelect(el('qStatus'), state.enums.TASK_STATUSES, null, 'Tamamlandı');
-        fillSelect(el('tApp'), appItems, null, state.lastAppId || appItems[0].value);
-        fillSelect(el('tCategory'), state.enums.TASK_CATEGORIES);
-        fillSelect(el('tStatus'), state.enums.TASK_STATUSES);
-        fillSelect(el('tPriority'), state.enums.TASK_PRIORITIES);
-        fillSelect(el('tOwner'), state.settings.ekip_uyeleri, null, state.settings.varsayilan_sorumlu);
-
-        fillSelect(el('aCategory'), state.enums.APP_CATEGORIES);
-        fillSelect(el('aStatus'), state.enums.APP_STATUSES);
-        fillSelect(el('aOwner'), state.settings.ekip_uyeleri, null, state.settings.varsayilan_sorumlu);
-
-        fillSelect(el('fApp'), appItems, 'Tüm Uygulamalar', el('fApp').value);
-        fillSelect(el('fStatus'), state.enums.TASK_STATUSES.concat([{ value: '__OPEN__', label: 'Açık (Tümü)' }]), 'Tüm Durumlar', el('fStatus').value);
-        fillSelect(el('fCategory'), state.enums.TASK_CATEGORIES, 'Tüm Kategoriler', el('fCategory').value);
-        fillSelect(el('fOwner'), state.settings.ekip_uyeleri, 'Tüm Sorumlular', el('fOwner').value);
-      }
-
-      /* =========================================================
-       * Navigasyon & Render
-       * ========================================================= */
 
       function switchTab(tab) {
         state.activeTab = tab;
-        const meta = TAB_META[tab] || TAB_META.overview;
-        el('pageTitle').textContent = meta.title;
-
-        document.querySelectorAll('.side-nav-btn').forEach(function (btn) {
-          const active = btn.getAttribute('data-tab') === tab;
-          btn.className = 'side-nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 ' +
-            (active
-              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-100');
+        document.querySelectorAll('.nav-btn').forEach(function (b) {
+          const act = b.getAttribute('data-tab') === tab;
+          b.className = 'nav-btn px-3 py-1.5 rounded-lg text-sm font-medium focus:outline-none ' +
+            (act ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100');
         });
-        document.querySelectorAll('.mob-nav-btn').forEach(function (btn) {
-          const active = btn.getAttribute('data-tab') === tab;
-          btn.className = 'mob-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium ' +
-            (active ? 'text-indigo-600 dark:text-indigo-400' : 'text-zinc-500 dark:text-zinc-400');
+        document.querySelectorAll('.mob-btn').forEach(function (b) {
+          const act = b.getAttribute('data-tab') === tab;
+          b.className = 'mob-btn py-2 text-xs font-medium ' +
+            (act ? 'text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600' : 'text-zinc-500');
         });
-
-        ['overview', 'tasks', 'apps', 'report'].forEach(function (name) {
-          el('tab-' + name).classList.toggle('hidden', name !== tab);
-        });
+        ['tasks', 'apps', 'report'].forEach(function (n) { el('tab-' + n).classList.toggle('hidden', n !== tab); });
         renderAll();
       }
 
       function renderAll() {
-        renderSidebarMeta();
-        renderOverview();
         renderTasks();
         renderApps();
         renderReport();
       }
 
-      function renderSidebarMeta() {
-        const openCount = state.tasks.filter(function (t) { return t.durum !== 'Tamamlandı'; }).length;
-        el('navOpenBadge').textContent = String(openCount);
-        el('navAppsBadge').textContent = String(state.apps.length);
-
-        const activeFilterApp = el('fApp').value;
-        el('sideAppList').innerHTML = state.apps.map(function (a) {
-          const count = state.tasks.filter(function (t) { return t.uygulama_id === a.id && t.durum !== 'Tamamlandı'; }).length;
-          const isSelected = state.activeTab === 'tasks' && activeFilterApp === a.id;
-          return '<button type="button" data-filter-app="' + escapeHtml(a.id) + '" class="w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-left focus:outline-none focus:ring-2 focus:ring-indigo-500 ' +
-            (isSelected ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900') + '">' +
-            '<span class="flex items-center gap-2 min-w-0">' +
-              '<span class="w-2 h-2 rounded-full shrink-0 ' + appColor(a.id) + '"></span>' +
-              '<span class="truncate">' + escapeHtml(a.ad) + '</span>' +
-            '</span>' +
-            (count > 0 ? '<span class="text-[10px] tabular-nums text-zinc-400">' + count + '</span>' : '') +
-            '</button>';
-        }).join('') || '<p class="px-3 py-2 text-[11px] text-zinc-400">Henüz uygulama yok</p>';
-      }
-
-      /* =========================================================
-       * SEKME 1: ÖZET & NEREDE KALDIK
-       * ========================================================= */
-
-      function renderOverview() {
-        const today = state.serverDate;
-        const todayTasks = state.tasks.filter(function (t) { return t.tarih === today; });
-        const todayDone = todayTasks.filter(function (t) { return t.durum === 'Tamamlandı'; }).length;
-        const openCount = state.tasks.filter(function (t) { return t.durum === 'Devam Ediyor' || t.durum === 'İncelemede' || t.durum === 'Planlandı'; }).length;
-        const blockedCount = state.tasks.filter(function (t) { return t.durum === 'Bloklandı'; }).length;
-        const todayHours = todayTasks.reduce(function (s, t) { return s + (Number(t.sure_saat) || 0); }, 0);
-        const goal = Number(state.settings.gunluk_hedef_saat) || 8;
-        const goalPct = Math.min(100, Math.round((todayHours / goal) * 100));
-
-        // Nerede Kaldık? Odak Kartları
-        const focusTasks = state.tasks
-          .filter(function (t) { return t.durum !== 'Tamamlandı'; })
-          .sort(function (a, b) {
-            const score = function (t) {
-              let s = 0;
-              if (/kald/i.test(t.detay || '') || /kald/i.test(t.baslik || '')) s += 100;
-              if (t.durum === 'Bloklandı') s += 60;
-              if (t.durum === 'Devam Ediyor') s += 40;
-              if (t.oncelik === 'Yüksek') s += 20;
-              return s;
-            };
-            return score(b) - score(a);
-          })
-          .slice(0, 4);
-
-        el('focusWrap').classList.toggle('hidden', focusTasks.length === 0);
-        el('focusList').innerHTML = focusTasks.map(function (t) {
-          const stClass = STATUS_STYLES[t.durum] || STATUS_STYLES['Planlandı'];
-          return '<div class="bg-white dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800 rounded-xl p-3.5 flex flex-col gap-2 shadow-sm">' +
-            '<div class="flex items-start justify-between gap-2">' +
-              '<div class="min-w-0">' +
-                '<div class="flex items-center gap-1.5 mb-1">' +
-                  '<span class="w-1.5 h-1.5 rounded-full ' + appColor(t.uygulama_id) + '"></span>' +
-                  '<span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate">' + escapeHtml(t.uygulama_adi) + '</span>' +
-                '</div>' +
-                '<button type="button" data-edit-task="' + escapeHtml(t.id) + '" class="text-left text-sm font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 leading-snug">' + escapeHtml(t.baslik) + '</button>' +
-              '</div>' +
-              '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ' + stClass + '">' + escapeHtml(t.durum) + '</span>' +
-            '</div>' +
-            (t.detay ? '<p class="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">' + escapeHtml(t.detay) + '</p>' : '') +
-            (t.engel_notu ? '<p class="text-[11px] font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 rounded-lg px-2 py-1">⚠ ' + escapeHtml(t.engel_notu) + '</p>' : '') +
-            '<div class="flex items-center justify-between pt-1 mt-auto border-t border-zinc-100 dark:border-zinc-800/80">' +
-              '<span class="text-[11px] text-zinc-400 tabular-nums">' + escapeHtml(shortDate(t.tarih)) + ' · ' + fmtHours(t.sure_saat) + 's</span>' +
-              '<div class="flex items-center gap-1.5">' +
-                '<button type="button" data-edit-task="' + escapeHtml(t.id) + '" class="px-2 py-1 rounded-md text-[11px] font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Düzenle</button>' +
-                '<button type="button" data-toggle-done="' + escapeHtml(t.id) + '" aria-label="Tamamlandı olarak işaretle" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300">✓ Bitti</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-
-        // KPI Kartları
-        const kpis = [
-          { label: 'Bugünkü İşler', value: todayTasks.length, sub: todayDone + ' tanesi tamamlandı', color: 'text-zinc-900 dark:text-zinc-100', iconBg: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2' },
-          { label: 'Tamamlanma Oranı', value: (todayTasks.length ? Math.round((todayDone / todayTasks.length) * 100) : 0) + '%', sub: todayDone + ' / ' + (todayTasks.length || 0) + ' bugünkü iş', color: 'text-emerald-600 dark:text-emerald-400', iconBg: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400', icon: 'M5 13l4 4L19 7' },
-          { label: 'Açık / Bloklu', value: openCount + ' / ' + blockedCount, sub: blockedCount > 0 ? 'Dikkat: engel var' : 'Her şey akışta', color: blockedCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-indigo-600 dark:text-indigo-400', iconBg: blockedCount > 0 ? 'bg-red-50 dark:bg-red-950/50 text-red-600' : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600', icon: 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
-          { label: 'Bugünkü Efor', value: fmtHours(todayHours) + 's', sub: 'Hedef ' + fmtHours(goal) + 's · %' + goalPct, color: 'text-indigo-600 dark:text-indigo-400', iconBg: 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z', bar: goalPct }
-        ];
-
-        el('kpiGrid').innerHTML = kpis.map(function (k) {
-          return '<div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">' +
-            '<div class="flex items-center justify-between gap-2">' +
-              '<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">' + escapeHtml(k.label) + '</p>' +
-              '<span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ' + k.iconBg + '"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="' + k.icon + '"/></svg></span>' +
-            '</div>' +
-            '<p class="mt-2 text-2xl font-bold tracking-tight tabular-nums ' + k.color + '">' + escapeHtml(k.value) + '</p>' +
-            '<p class="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">' + escapeHtml(k.sub) + '</p>' +
-            (k.bar !== undefined
-              ? '<div class="mt-2.5 h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden"><div class="h-full bg-indigo-600 rounded-full transition-all" style="width:' + k.bar + '%"></div></div>'
-              : '') +
-          '</div>';
-        }).join('');
-
-        // Son 7 Gün Grafik
-        el('goalTag').textContent = 'Hedef: ' + fmtHours(goal) + 's';
-        const days = [];
-        for (let i = 6; i >= 0; i--) {
-          const d = shiftDate(today, -i);
-          const dayTasks = state.tasks.filter(function (t) { return t.tarih === d; });
-          const hrs = dayTasks.reduce(function (s, t) { return s + (Number(t.sure_saat) || 0); }, 0);
-          days.push({ date: d, label: shortDate(d), hours: hrs, count: dayTasks.length });
-        }
-        const maxHrs = Math.max(goal, Math.max.apply(null, days.map(function (x) { return x.hours; })), 1);
-
-        el('weeklyChart').innerHTML = days.map(function (d) {
-          const pct = Math.max(4, Math.round((d.hours / maxHrs) * 100));
-          const isToday = d.date === today;
-          return '<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group" title="' + escapeHtml(d.date + ': ' + fmtHours(d.hours) + ' saat · ' + d.count + ' iş') + '">' +
-            '<span class="text-[11px] tabular-nums font-medium ' + (isToday ? 'text-indigo-600 dark:text-indigo-400' : 'text-zinc-500 dark:text-zinc-400') + '">' + (d.hours > 0 ? fmtHours(d.hours) + 's' : '') + '</span>' +
-            '<div class="w-full max-w-[44px] h-28 bg-zinc-100 dark:bg-zinc-800/60 rounded-xl flex items-end overflow-hidden">' +
-              '<div class="w-full rounded-t-lg transition-all ' + (isToday ? 'bg-indigo-600' : 'bg-indigo-400/70 dark:bg-indigo-500/55 group-hover:bg-indigo-500') + '" style="height:' + (d.hours > 0 ? pct : 0) + '%"></div>' +
-            '</div>' +
-            '<span class="text-[10px] sm:text-[11px] tabular-nums whitespace-nowrap ' + (isToday ? 'font-semibold text-indigo-600 dark:text-indigo-400' : 'text-zinc-500 dark:text-zinc-400') + '">' + escapeHtml(isToday ? 'Bugün' : d.label) + '</span>' +
-          '</div>';
-        }).join('');
-
-        // Uygulama Dağılımı
-        const totals = state.apps.map(function (a) {
-          const ts = state.tasks.filter(function (t) { return t.uygulama_id === a.id; });
-          const hrs = ts.reduce(function (s, t) { return s + (Number(t.sure_saat) || 0); }, 0);
-          return { app: a, hours: hrs, count: ts.length };
-        }).sort(function (x, y) { return y.hours - x.hours || y.count - x.count; });
-        const sumHrs = Math.max(totals.reduce(function (s, x) { return s + x.hours; }, 0), 1);
-
-        el('appBreakdown').innerHTML = totals.length === 0
-          ? '<p class="text-xs text-zinc-400 py-6 text-center">Henüz uygulama verisi yok.</p>'
-          : totals.slice(0, 5).map(function (row) {
-              const pct = Math.round((row.hours / sumHrs) * 100);
-              return '<button type="button" data-filter-app="' + escapeHtml(row.app.id) + '" class="w-full text-left group focus:outline-none">' +
-                '<div class="flex items-center justify-between text-xs mb-1">' +
-                  '<span class="font-medium truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400">' + escapeHtml(row.app.ad) + '</span>' +
-                  '<span class="tabular-nums text-zinc-500 dark:text-zinc-400">' + fmtHours(row.hours) + 's · %' + pct + '</span>' +
-                '</div>' +
-                '<div class="h-2 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">' +
-                  '<div class="h-full rounded-full ' + appColor(row.app.id) + '" style="width:' + Math.max(row.hours > 0 ? 4 : 0, pct) + '%"></div>' +
-                '</div>' +
-              '</button>';
-            }).join('');
-
-        // Son İşler
-        const recent = state.tasks.slice(0, 7);
-        el('recentTasksList').innerHTML = recent.length === 0
-          ? '<div class="py-10 text-center text-sm text-zinc-500 dark:text-zinc-400">Henüz iş kaydı yok. Yukarıdan saniyeler içinde ekleyebilirsiniz.</div>'
-          : recent.map(function (t) {
-              const done = t.durum === 'Tamamlandı';
-              const stClass = STATUS_STYLES[t.durum] || STATUS_STYLES['Planlandı'];
-              return '<div class="py-2.5 flex items-center gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/40 px-2 -mx-2 rounded-xl">' +
-                '<button type="button" data-toggle-done="' + escapeHtml(t.id) + '" aria-label="' + (done ? 'Yeniden aç' : 'Tamamlandı işaretle') + '" class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition ' +
-                  (done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-600 hover:border-indigo-500') + '">' +
-                  (done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
-                '</button>' +
-                '<button type="button" data-edit-task="' + escapeHtml(t.id) + '" class="min-w-0 flex-1 text-left">' +
-                  '<p class="text-sm font-medium truncate ' + (done ? 'line-through text-zinc-400 dark:text-zinc-500' : '') + '">' + escapeHtml(t.baslik) + '</p>' +
-                  '<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">' + escapeHtml(t.uygulama_adi) + ' · ' + escapeHtml(shortDate(t.tarih)) + (t.sorumlu ? ' · ' + escapeHtml(t.sorumlu) : '') + '</p>' +
-                '</button>' +
-                '<div class="flex items-center gap-2 shrink-0">' +
-                  '<span class="hidden sm:inline text-xs tabular-nums text-zinc-500 dark:text-zinc-400">' + fmtHours(t.sure_saat) + 's</span>' +
-                  '<span class="text-[11px] font-medium px-2 py-0.5 rounded-full ' + stClass + '">' + escapeHtml(t.durum) + '</span>' +
-                '</div>' +
-              '</div>';
-            }).join('');
-      }
-
-      /* =========================================================
-       * SEKME 2: İŞ TAKİBİ (TABLO + DRAG-DROP PANO + AKIŞ)
-       * ========================================================= */
-
-      function getFilteredTasks() {
-        const q = el('fSearch').value.trim().toLowerCase();
-        const fApp = el('fApp').value;
-        const fStatus = el('fStatus').value;
-        const fCat = el('fCategory').value;
-        const fOwner = el('fOwner').value;
-        const fRange = el('fDateRange').value;
-        const today = state.serverDate;
-        const min7 = shiftDate(today, -6);
-        const min30 = shiftDate(today, -29);
-
-        return state.tasks.filter(function (t) {
-          if (fApp && t.uygulama_id !== fApp) return false;
-          if (fStatus === '__OPEN__' && t.durum === 'Tamamlandı') return false;
-          else if (fStatus && fStatus !== '__OPEN__' && t.durum !== fStatus) return false;
-          if (fCat && t.kategori !== fCat) return false;
-          if (fOwner && t.sorumlu !== fOwner) return false;
-          if (fRange === 'today' && t.tarih !== today) return false;
-          if (fRange === '7d' && t.tarih < min7) return false;
-          if (fRange === '30d' && t.tarih < min30) return false;
-          if (q) {
-            const hay = [t.baslik, t.uygulama_adi, t.detay, t.engel_notu, t.sorumlu, t.kategori].join(' ').toLowerCase();
-            if (hay.indexOf(q) === -1) return false;
-          }
-          return true;
-        });
-      }
-
       function renderTasks() {
         // Uygulama çipleri
-        const activeApp = el('fApp').value;
-        el('appFilterChips').innerHTML =
-          '<button type="button" data-chip-app="" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border ' +
-          (!activeApp ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100' : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-indigo-400') + '">Tümü</button>' +
+        el('appChips').innerHTML =
+          '<button type="button" data-chip-app="" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ' +
+          (!state.filterApp ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400') + '">Tümü</button>' +
           state.apps.map(function (a) {
-            const act = activeApp === a.id;
-            return '<button type="button" data-chip-app="' + escapeHtml(a.id) + '" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border ' +
-              (act ? 'bg-indigo-600 text-white border-indigo-600' : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-indigo-400') + '">' +
-              '<span class="w-1.5 h-1.5 rounded-full ' + (act ? 'bg-white' : appColor(a.id)) + '"></span>' +
-              escapeHtml(a.ad) +
-              '</button>';
+            const act = state.filterApp === a.id;
+            return '<button type="button" data-chip-app="' + esc(a.id) + '" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ' +
+              (act ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400') + '">' +
+              '<span class="w-1.5 h-1.5 rounded-full ' + (act ? 'bg-white' : colorFor(a.id)) + '"></span>' + esc(a.ad) + '</button>';
           }).join('');
 
-        // Hızlı durum çipleri
-        const activeSt = el('fStatus').value;
-        document.querySelectorAll('.qs-btn').forEach(function (btn) {
-          const val = btn.getAttribute('data-quick-status');
-          const act = activeSt === val;
-          btn.className = 'qs-btn px-2 py-0.5 rounded-full border ' +
-            (act ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-medium' : 'border-zinc-200 dark:border-zinc-700 hover:border-indigo-400');
+        document.querySelectorAll('.show-btn').forEach(function (b) {
+          const act = b.getAttribute('data-show') === state.showMode;
+          b.className = 'show-btn px-2.5 py-1 rounded-md font-medium ' +
+            (act ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-500');
         });
 
-        const filtered = getFilteredTasks();
-        const totalHrs = filtered.reduce(function (s, t) { return s + (Number(t.sure_saat) || 0); }, 0);
-        el('filterSummary').textContent = filtered.length + ' iş · ' + fmtHours(totalHrs) + ' saat';
-
-        const v = state.taskView;
-        ['table', 'board', 'timeline'].forEach(function (name) {
-          const btn = el('view' + name.charAt(0).toUpperCase() + name.slice(1) + 'Btn');
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium ' +
-            (v === name ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100');
+        const list = state.tasks.filter(function (t) {
+          if (state.filterApp && t.uygulama_id !== state.filterApp) return false;
+          if (state.showMode === 'open' && t.durum === 'Tamamlandı') return false;
+          if (state.showMode === 'done' && t.durum !== 'Tamamlandı') return false;
+          return true;
         });
-        el('tasksTableWrap').classList.toggle('hidden', v !== 'table');
-        el('tasksBoardWrap').classList.toggle('hidden', v !== 'board');
-        el('tasksTimelineWrap').classList.toggle('hidden', v !== 'timeline');
 
-        if (v === 'table') renderTable(filtered);
-        else if (v === 'board') renderBoard(filtered);
-        else renderTimeline(filtered);
-      }
-
-      function renderTable(filtered) {
-        if (filtered.length === 0) {
-          el('tasksTableBody').innerHTML = '<tr><td colspan="8" class="py-14 text-center text-sm text-zinc-500 dark:text-zinc-400">Filtreye uyan iş bulunamadı.</td></tr>';
+        if (!list.length) {
+          el('tasksList').innerHTML = '<p class="py-16 text-center text-sm text-zinc-400">' +
+            (state.showMode === 'open' ? 'Açık iş yok.' : 'Kayıt yok.') + '</p>';
           return;
         }
-        el('tasksTableBody').innerHTML = filtered.map(function (t) {
-          const done = t.durum === 'Tamamlandı';
-          const stClass = STATUS_STYLES[t.durum] || STATUS_STYLES['Planlandı'];
-          const href = safeHref(t.link);
-          const dot = PRIORITY_DOTS[t.oncelik] || PRIORITY_DOTS['Orta'];
-          return '<tr class="zebra-row hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 group">' +
-            '<td class="py-3 pl-4 pr-2">' +
-              '<button type="button" data-toggle-done="' + escapeHtml(t.id) + '" aria-label="' + (done ? 'Yeniden aç' : 'Tamamlandı olarak işaretle') + '" class="w-5 h-5 rounded-full border flex items-center justify-center transition ' +
-              (done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-600 hover:border-indigo-500') + '">' +
-              (done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
+
+        const openItems = list.filter(function (t) { return t.durum !== 'Tamamlandı'; });
+        const doneItems = list.filter(function (t) { return t.durum === 'Tamamlandı'; });
+        const blocks = [];
+
+        if (openItems.length) {
+          blocks.push(renderGroup(state.showMode === 'all' ? 'Açık' : '', openItems));
+        }
+        if (doneItems.length) {
+          blocks.push(renderGroup(state.showMode === 'all' ? 'Tamamlanan' : '', doneItems));
+        }
+        el('tasksList').innerHTML = blocks.join('');
+      }
+
+      function renderGroup(label, items) {
+        return '<div>' +
+          (label ? '<p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 px-1 mb-2">' + esc(label) + '</p>' : '') +
+          '<div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl divide-y divide-zinc-100 dark:divide-zinc-800/80 shadow-sm overflow-hidden">' +
+          items.map(function (t) {
+            const done = t.durum === 'Tamamlandı';
+            const blocked = t.durum === 'Bloklandı';
+            return '<div class="px-4 py-3 flex items-start gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/40">' +
+              '<button type="button" data-toggle="' + esc(t.id) + '" aria-label="' + (done ? 'Yeniden aç' : 'Tamamlandı işaretle') + '" class="mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ' +
+                (done ? 'bg-emerald-600 border-emerald-600 text-white' : blocked ? 'border-red-500' : 'border-zinc-300 dark:border-zinc-600 hover:border-indigo-500') + '">' +
+                (done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
               '</button>' +
-            '</td>' +
-            '<td class="py-3 px-3 text-xs tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">' + escapeHtml(shortDate(t.tarih)) + '</td>' +
-            '<td class="py-3 px-3 text-xs font-medium whitespace-nowrap">' +
-              '<span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ' + appColor(t.uygulama_id) + '"></span>' + escapeHtml(t.uygulama_adi) + '</span>' +
-            '</td>' +
-            '<td class="py-3 px-3 min-w-[230px]">' +
-              '<div class="flex items-center gap-1.5">' +
-                '<span class="w-1.5 h-1.5 rounded-full shrink-0 ' + dot + '" title="Öncelik: ' + escapeHtml(t.oncelik) + '"></span>' +
-                '<button type="button" data-edit-task="' + escapeHtml(t.id) + '" class="text-left font-medium hover:text-indigo-600 dark:hover:text-indigo-400 ' + (done ? 'line-through text-zinc-400 dark:text-zinc-500' : '') + '">' + escapeHtml(t.baslik) + '</button>' +
-              '</div>' +
-              (t.detay ? '<p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">' + escapeHtml(t.detay) + '</p>' : '') +
-              (t.engel_notu ? '<p class="text-[11px] text-red-600 dark:text-red-400 mt-0.5 font-medium">⚠ ' + escapeHtml(t.engel_notu) + '</p>' : '') +
-            '</td>' +
-            '<td class="py-3 px-3 whitespace-nowrap">' +
-              '<select aria-label="Durumu değiştir" data-status-id="' + escapeHtml(t.id) + '" class="text-[11px] font-medium px-2.5 py-1 rounded-full border-0 cursor-pointer focus:ring-2 focus:ring-indigo-500 ' + stClass + '">' +
-              state.enums.TASK_STATUSES.map(function (s) {
-                return '<option value="' + escapeHtml(s) + '"' + (s === t.durum ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
-              }).join('') +
-              '</select>' +
-            '</td>' +
-            '<td class="py-3 px-3 text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap hidden md:table-cell">' + escapeHtml(t.sorumlu || '-') + '</td>' +
-            '<td class="py-3 px-3 text-xs font-medium tabular-nums text-right whitespace-nowrap">' + fmtHours(t.sure_saat) + 's</td>' +
-            '<td class="py-3 pr-4 pl-2 text-right whitespace-nowrap space-x-1">' +
-              (href ? '<a href="' + href + '" target="_blank" rel="noopener noreferrer" aria-label="Bağlantıyı aç" class="inline-block px-1.5 py-1 text-xs rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-indigo-600 dark:text-indigo-400">↗</a>' : '') +
-              '<button type="button" data-edit-task="' + escapeHtml(t.id) + '" aria-label="İşi düzenle" class="px-2 py-1 text-xs rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Aç</button>' +
-            '</td>' +
-          '</tr>';
-        }).join('');
+              '<button type="button" data-edit-task="' + esc(t.id) + '" class="min-w-0 flex-1 text-left">' +
+                '<p class="text-sm font-medium leading-snug ' + (done ? 'line-through text-zinc-400' : '') + '">' + esc(t.baslik) + '</p>' +
+                '<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 flex flex-wrap items-center gap-x-2">' +
+                  '<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full ' + colorFor(t.uygulama_id) + '"></span>' + esc(t.uygulama_adi) + '</span>' +
+                  (blocked ? '<span class="text-red-600 dark:text-red-400 font-medium">Bloklandı</span>' : '') +
+                  (t.engel_notu ? '<span class="text-red-600 dark:text-red-400">' + esc(t.engel_notu) + '</span>' : (t.detay ? '<span class="truncate max-w-[320px]">' + esc(t.detay) + '</span>' : '')) +
+                '</p>' +
+              '</button>' +
+              '<span class="text-[11px] text-zinc-400 tabular-nums whitespace-nowrap pt-0.5">' + esc(shortDate(t.tarih)) + '</span>' +
+            '</div>';
+          }).join('') +
+          '</div></div>';
       }
-
-      function renderBoard(filtered) {
-        el('tasksBoardWrap').innerHTML = state.enums.TASK_STATUSES.map(function (col) {
-          const colTasks = filtered.filter(function (t) { return t.durum === col; });
-          const colHrs = colTasks.reduce(function (s, t) { return s + (Number(t.sure_saat) || 0); }, 0);
-          return '<div data-drop-status="' + escapeHtml(col) + '" class="kanban-col bg-zinc-100/80 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3 space-y-2.5 min-h-[160px] transition">' +
-            '<div class="flex items-center justify-between px-1">' +
-              '<div class="flex items-center gap-1.5">' +
-                '<span class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">' + escapeHtml(col) + '</span>' +
-                '<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 tabular-nums">' + colTasks.length + '</span>' +
-              '</div>' +
-              '<span class="text-[10px] text-zinc-400 tabular-nums">' + (colHrs > 0 ? fmtHours(colHrs) + 's' : '') + '</span>' +
-            '</div>' +
-            (colTasks.length === 0
-              ? '<div class="py-8 text-center text-[11px] text-zinc-400 border border-dashed border-zinc-300/70 dark:border-zinc-700/70 rounded-xl">Kartı buraya sürükle</div>'
-              : colTasks.map(function (t) {
-                  const dot = PRIORITY_DOTS[t.oncelik] || PRIORITY_DOTS['Orta'];
-                  return '<div draggable="true" data-drag-id="' + escapeHtml(t.id) + '" data-edit-task="' + escapeHtml(t.id) + '" class="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 shadow-sm space-y-2 cursor-grab active:cursor-grabbing hover:border-indigo-400 dark:hover:border-indigo-600 transition">' +
-                    '<div class="flex items-center justify-between gap-2">' +
-                      '<span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate"><span class="w-1.5 h-1.5 rounded-full ' + appColor(t.uygulama_id) + '"></span>' + escapeHtml(t.uygulama_adi) + '</span>' +
-                      '<span class="w-2 h-2 rounded-full shrink-0 ' + dot + '" title="' + escapeHtml(t.oncelik) + '"></span>' +
-                    '</div>' +
-                    '<p class="text-xs font-semibold leading-snug">' + escapeHtml(t.baslik) + '</p>' +
-                    (t.detay ? '<p class="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2">' + escapeHtml(t.detay) + '</p>' : '') +
-                    (t.engel_notu ? '<p class="text-[11px] text-red-600 dark:text-red-400 line-clamp-2 font-medium">⚠ ' + escapeHtml(t.engel_notu) + '</p>' : '') +
-                    '<div class="flex items-center justify-between text-[11px] text-zinc-400 pt-1.5 border-t border-zinc-100 dark:border-zinc-800/80">' +
-                      '<span class="tabular-nums">' + escapeHtml(shortDate(t.tarih)) + ' · ' + fmtHours(t.sure_saat) + 's</span>' +
-                      '<span class="truncate max-w-[90px]">' + escapeHtml(t.sorumlu || '') + '</span>' +
-                    '</div>' +
-                  '</div>';
-                }).join('')) +
-          '</div>';
-        }).join('');
-      }
-
-      function renderTimeline(filtered) {
-        if (filtered.length === 0) {
-          el('tasksTimelineWrap').innerHTML = '<div class="py-14 text-center text-sm text-zinc-500 dark:text-zinc-400 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">Filtreye uyan iş bulunamadı.</div>';
-          return;
-        }
-        const groups = {};
-        filtered.forEach(function (t) {
-          const d = t.tarih || 'Diğer';
-          if (!groups[d]) groups[d] = [];
-          groups[d].push(t);
-        });
-        const dates = Object.keys(groups).sort(function (a, b) { return a < b ? 1 : -1; });
-        el('tasksTimelineWrap').innerHTML = dates.map(function (d) {
-          const items = groups[d];
-          const hrs = items.reduce(function (s, t) { return s + (Number(t.sure_saat) || 0); }, 0);
-          const done = items.filter(function (t) { return t.durum === 'Tamamlandı'; }).length;
-          return '<div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">' +
-            '<div class="px-5 py-3 bg-zinc-50 dark:bg-zinc-900/80 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">' +
-              '<h4 class="text-sm font-semibold">' + escapeHtml(prettyDay(d)) + '</h4>' +
-              '<span class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">' + done + '/' + items.length + ' bitti · ' + fmtHours(hrs) + ' saat</span>' +
-            '</div>' +
-            '<div class="divide-y divide-zinc-100 dark:divide-zinc-800/80">' +
-            items.map(function (t) {
-              const isDone = t.durum === 'Tamamlandı';
-              const stClass = STATUS_STYLES[t.durum] || STATUS_STYLES['Planlandı'];
-              return '<div class="px-5 py-3.5 flex items-start gap-3 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30">' +
-                '<button type="button" data-toggle-done="' + escapeHtml(t.id) + '" aria-label="Durumu değiştir" class="mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ' +
-                (isDone ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-600 hover:border-indigo-500') + '">' +
-                (isDone ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
-                '</button>' +
-                '<button type="button" data-edit-task="' + escapeHtml(t.id) + '" class="min-w-0 flex-1 text-left space-y-1">' +
-                  '<div class="flex flex-wrap items-center gap-2">' +
-                    '<span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"><span class="w-1.5 h-1.5 rounded-full ' + appColor(t.uygulama_id) + '"></span>' + escapeHtml(t.uygulama_adi) + '</span>' +
-                    '<span class="text-sm font-medium ' + (isDone ? 'line-through text-zinc-400' : '') + '">' + escapeHtml(t.baslik) + '</span>' +
-                  '</div>' +
-                  (t.detay ? '<p class="text-xs text-zinc-600 dark:text-zinc-400">' + escapeHtml(t.detay) + '</p>' : '') +
-                  (t.engel_notu ? '<p class="text-xs text-red-600 dark:text-red-400 font-medium">⚠ ' + escapeHtml(t.engel_notu) + '</p>' : '') +
-                '</button>' +
-                '<div class="flex flex-col items-end gap-1 shrink-0">' +
-                  '<span class="text-[11px] font-medium px-2 py-0.5 rounded-full ' + stClass + '">' + escapeHtml(t.durum) + '</span>' +
-                  '<span class="text-[11px] text-zinc-400 tabular-nums">' + fmtHours(t.sure_saat) + 's</span>' +
-                '</div>' +
-              '</div>';
-            }).join('') +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      /* =========================================================
-       * SEKME 3: UYGULAMALAR
-       * ========================================================= */
 
       function renderApps() {
-        if (state.apps.length === 0) {
-          el('appsGrid').innerHTML = '<div class="col-span-full py-16 text-center text-sm text-zinc-500 dark:text-zinc-400 bg-white dark:bg-zinc-900 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl">Henüz uygulama eklenmedi. "+ Uygulama Ekle" ile ilk projenizi ekleyin.</div>';
+        if (!state.apps.length) {
+          el('appsList').innerHTML = '<p class="py-12 text-center text-sm text-zinc-400">Uygulama eklenmedi.</p>';
           return;
         }
-        el('appsGrid').innerHTML = state.apps.map(function (a) {
-          const appTasks = state.tasks.filter(function (t) { return t.uygulama_id === a.id; });
-          const doneCnt = appTasks.filter(function (t) { return t.durum === 'Tamamlandı'; }).length;
-          const blockedCnt = appTasks.filter(function (t) { return t.durum === 'Bloklandı'; }).length;
-          const openCnt = appTasks.length - doneCnt;
-          const pct = appTasks.length ? Math.round((doneCnt / appTasks.length) * 100) : 0;
-          const hrs = appTasks.reduce(function (s, t) { return s + (Number(t.sure_saat) || 0); }, 0);
-          const latest = appTasks[0];
-          const badge = APP_STATUS_STYLES[a.durum] || APP_STATUS_STYLES['Aktif'];
+        el('appsList').innerHTML = state.apps.map(function (a) {
+          const ts = state.tasks.filter(function (t) { return t.uygulama_id === a.id; });
+          const open = ts.filter(function (t) { return t.durum !== 'Tamamlandı'; }).length;
+          const done = ts.length - open;
           const href = safeHref(a.repo_url);
-
-          return '<div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm flex flex-col gap-3.5 hover:border-indigo-300 dark:hover:border-indigo-800 transition">' +
-            '<div class="flex items-start justify-between gap-3">' +
-              '<div class="flex items-center gap-3 min-w-0">' +
-                '<div class="w-10 h-10 rounded-xl ' + appColor(a.id) + ' text-white flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(appInitials(a.ad)) + '</div>' +
-                '<div class="min-w-0">' +
-                  '<h4 class="font-semibold text-sm truncate">' + escapeHtml(a.ad) + '</h4>' +
-                  '<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">' + escapeHtml(a.kategori) + (a.sorumlu ? ' · ' + escapeHtml(a.sorumlu) : '') + '</p>' +
-                '</div>' +
+          return '<div class="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/40">' +
+            '<button type="button" data-open-app="' + esc(a.id) + '" class="flex items-center gap-3 min-w-0 flex-1 text-left">' +
+              '<span class="w-8 h-8 rounded-lg ' + colorFor(a.id) + ' text-white text-xs font-bold flex items-center justify-center shrink-0">' + esc(String(a.ad || 'A').slice(0, 2).toUpperCase()) + '</span>' +
+              '<div class="min-w-0">' +
+                '<p class="text-sm font-medium truncate">' + esc(a.ad) + '</p>' +
+                '<p class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">' + open + ' açık · ' + done + ' bitti' + (a.notlar ? ' · ' + esc(a.notlar) : '') + '</p>' +
               '</div>' +
-              '<span class="text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0 ' + badge + '">' + escapeHtml(a.durum) + '</span>' +
-            '</div>' +
-            (a.notlar ? '<p class="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">' + escapeHtml(a.notlar) + '</p>' : '') +
-            '<div>' +
-              '<div class="flex items-center justify-between text-[11px] mb-1">' +
-                '<span class="text-zinc-500 dark:text-zinc-400">İlerleme</span>' +
-                '<span class="font-semibold tabular-nums">' + pct + '% (' + doneCnt + '/' + appTasks.length + ')</span>' +
-              '</div>' +
-              '<div class="h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden"><div class="h-full rounded-full ' + appColor(a.id) + '" style="width:' + pct + '%"></div></div>' +
-            '</div>' +
-            '<div class="grid grid-cols-3 gap-2 py-2.5 px-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-800/80 text-center">' +
-              '<div><p class="text-sm font-bold tabular-nums">' + openCnt + '</p><p class="text-[10px] text-zinc-500">Açık</p></div>' +
-              '<div><p class="text-sm font-bold tabular-nums ' + (blockedCnt > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400') + '">' + (blockedCnt > 0 ? blockedCnt : doneCnt) + '</p><p class="text-[10px] text-zinc-500">' + (blockedCnt > 0 ? 'Bloklu' : 'Biten') + '</p></div>' +
-              '<div><p class="text-sm font-bold tabular-nums text-indigo-600 dark:text-indigo-400">' + fmtHours(hrs) + 's</p><p class="text-[10px] text-zinc-500">Toplam</p></div>' +
-            '</div>' +
-            (latest ? '<div class="text-[11px] text-zinc-500 dark:text-zinc-400 bg-zinc-50/70 dark:bg-zinc-950/60 rounded-lg px-2.5 py-2 truncate"><span class="font-medium text-zinc-700 dark:text-zinc-300">Son:</span> ' + escapeHtml(latest.baslik) + '</div>' : '') +
-            '<div class="flex items-center justify-between text-xs mt-auto pt-1">' +
-              '<div class="flex items-center gap-2">' +
-                '<button type="button" data-filter-app="' + escapeHtml(a.id) + '" class="font-medium text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 hover:underline">İşleri Gör</button>' +
-                (href ? '<a href="' + href + '" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-indigo-600" aria-label="Repo veya canlı linki aç">↗</a>' : '') +
-              '</div>' +
-              '<div class="flex items-center gap-2">' +
-                '<button type="button" data-edit-app="' + escapeHtml(a.id) + '" class="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">Düzenle</button>' +
-                '<button type="button" data-add-task-for="' + escapeHtml(a.id) + '" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">+ İş Ekle</button>' +
-              '</div>' +
+            '</button>' +
+            '<div class="flex items-center gap-2 shrink-0 text-xs">' +
+              (href ? '<a href="' + href + '" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-indigo-600 px-1" aria-label="Link">↗</a>' : '') +
+              '<button type="button" data-edit-app="' + esc(a.id) + '" class="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">Düzenle</button>' +
             '</div>' +
           '</div>';
         }).join('');
       }
 
-      /* =========================================================
-       * SEKME 4: GÜNLÜK RAPOR
-       * ========================================================= */
-
       function renderReport() {
-        const dateStr = el('reportDate').value || state.serverDate;
-        const fmt = el('reportFormat').value;
-        const tasks = state.tasks.filter(function (t) { return t.tarih === dateStr; });
-        const totalHours = tasks.reduce(function (s, t) { return s + (Number(t.sure_saat) || 0); }, 0);
-        const done = tasks.filter(function (t) { return t.durum === 'Tamamlandı'; });
-        const active = tasks.filter(function (t) { return t.durum !== 'Tamamlandı' && t.durum !== 'Bloklandı'; });
-        const blocked = tasks.filter(function (t) { return t.durum === 'Bloklandı'; });
+        const d = el('reportDate').value || state.serverDate;
+        const ts = state.tasks.filter(function (t) { return t.tarih === d; });
+        const done = ts.filter(function (t) { return t.durum === 'Tamamlandı'; });
+        const open = ts.filter(function (t) { return t.durum !== 'Tamamlandı'; });
 
-        el('reportSummaryPills').innerHTML =
-          '<span class="text-xs font-medium px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 tabular-nums">' + tasks.length + ' toplam iş</span>' +
-          '<span class="text-xs font-medium px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 tabular-nums">' + done.length + ' tamamlandı</span>' +
-          '<span class="text-xs font-medium px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 tabular-nums">' + active.length + ' devam/planlı</span>' +
-          (blocked.length ? '<span class="text-xs font-medium px-3 py-1 rounded-full bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 tabular-nums">' + blocked.length + ' bloklu</span>' : '') +
-          '<span class="text-xs font-medium px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 tabular-nums">' + fmtHours(totalHours) + ' saat</span>';
-
-        const brand = state.settings.marka_adi || 'DevLog CRM';
-        const lines = [];
-
-        if (fmt === 'markdown') {
-          lines.push('## ' + brand + ' — ' + dateStr);
+        const lines = [shortDate(d) + ' — Günlük Özet', ''];
+        if (done.length) {
+          lines.push('Tamamlananlar:');
+          done.forEach(function (t) { lines.push('• [' + t.uygulama_adi + '] ' + t.baslik); });
           lines.push('');
-          lines.push('**Toplam:** ' + tasks.length + ' iş · ' + fmtHours(totalHours) + ' saat');
-          lines.push('');
-          if (done.length) {
-            lines.push('### Tamamlananlar');
-            done.forEach(function (t) { lines.push('- **[' + t.uygulama_adi + ']** ' + t.baslik + ' (' + fmtHours(t.sure_saat) + 's)'); });
-            lines.push('');
-          }
-          if (active.length) {
-            lines.push('### Devam Eden / Nerede Kaldık');
-            active.forEach(function (t) { lines.push('- **[' + t.uygulama_adi + ']** ' + t.baslik + ' — ' + t.durum + (t.detay ? ': ' + t.detay : '')); });
-            lines.push('');
-          }
-          if (blocked.length) {
-            lines.push('### Engeller');
-            blocked.forEach(function (t) { lines.push('- **[' + t.uygulama_adi + ']** ' + t.baslik + (t.engel_notu ? ' → ' + t.engel_notu : '')); });
-          }
-        } else if (fmt === 'detailed') {
-          lines.push(brand + ' — Günlük Çalışma Raporu (' + dateStr + ')');
-          lines.push('==========================================');
-          lines.push('Toplam İş: ' + tasks.length + ' | Tamamlanan: ' + done.length + ' | Toplam Süre: ' + fmtHours(totalHours) + ' saat');
-          lines.push('');
-          if (done.length) {
-            lines.push('TAMAMLANAN İŞLER (' + done.length + ')');
-            done.forEach(function (t, i) {
-              lines.push((i + 1) + '. [' + t.uygulama_adi + '] ' + t.baslik + ' (' + fmtHours(t.sure_saat) + 's, ' + (t.sorumlu || '-') + ')');
-              if (t.detay) lines.push('   Not: ' + t.detay);
-            });
-            lines.push('');
-          }
-          if (active.length) {
-            lines.push('DEVAM EDEN / PLANLANAN (' + active.length + ')');
-            active.forEach(function (t, i) {
-              lines.push((i + 1) + '. [' + t.uygulama_adi + '] ' + t.baslik + ' — ' + t.durum);
-              if (t.detay) lines.push('   Not: ' + t.detay);
-            });
-            lines.push('');
-          }
-          if (blocked.length) {
-            lines.push('BLOKLANANLAR (' + blocked.length + ')');
-            blocked.forEach(function (t, i) {
-              lines.push((i + 1) + '. [' + t.uygulama_adi + '] ' + t.baslik + (t.engel_notu ? ' — Engel: ' + t.engel_notu : ''));
-            });
-          }
-        } else {
-          lines.push('📅 ' + brand + ' — Günlük Özet (' + dateStr + ')');
-          lines.push('Toplam: ' + tasks.length + ' iş | ' + fmtHours(totalHours) + ' saat');
-          lines.push('');
-          if (done.length) {
-            lines.push('✅ Tamamlananlar (' + done.length + ')');
-            done.forEach(function (t) { lines.push('• [' + t.uygulama_adi + '] ' + t.baslik + ' (' + fmtHours(t.sure_saat) + 's)'); });
-            lines.push('');
-          }
-          if (active.length) {
-            lines.push('🔄 Devam / Planlı (' + active.length + ')');
-            active.forEach(function (t) { lines.push('• [' + t.uygulama_adi + '] ' + t.baslik + ' — ' + t.durum); });
-            lines.push('');
-          }
-          if (blocked.length) {
-            lines.push('⛔ Bloklananlar (' + blocked.length + ')');
-            blocked.forEach(function (t) { lines.push('• [' + t.uygulama_adi + '] ' + t.baslik + (t.engel_notu ? ' → ' + t.engel_notu : '')); });
-          }
         }
-        if (!tasks.length) lines.push('Bu tarihte kayıtlı iş bulunmuyor.');
+        if (open.length) {
+          lines.push('Devam Eden / Kaldığımız Yer:');
+          open.forEach(function (t) {
+            lines.push('• [' + t.uygulama_adi + '] ' + t.baslik + (t.detay ? ' — ' + t.detay : '') + (t.engel_notu ? ' (Engel: ' + t.engel_notu + ')' : ''));
+          });
+        }
+        if (!ts.length) lines.push('Kayıt yok.');
         el('reportText').value = lines.join('\n').trim();
       }
 
-      /* =========================================================
-       * Modallar / Drawer
-       * ========================================================= */
-
-      function openModal(id) { el(id).classList.remove('hidden'); }
-      function closeModal(id) { el(id).classList.add('hidden'); }
-
       function renderStatusPills(selected) {
         el('tStatus').value = selected;
-        el('tStatusPills').innerHTML = state.enums.TASK_STATUSES.map(function (s) {
-          const active = s === selected;
-          const style = active
-            ? 'bg-indigo-600 text-white border-indigo-600'
-            : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-indigo-400';
-          return '<button type="button" data-pick-status="' + escapeHtml(s) + '" class="px-3 py-1.5 rounded-full text-xs font-medium border transition ' + style + '">' + escapeHtml(s) + '</button>';
+        el('tStatusPills').innerHTML = SIMPLE_STATUSES.map(function (s) {
+          const act = s === selected;
+          return '<button type="button" data-pick-status="' + esc(s) + '" class="px-3 py-1 rounded-full text-xs font-medium border ' +
+            (act ? 'bg-indigo-600 text-white border-indigo-600' : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300') + '">' + esc(s) + '</button>';
         }).join('');
       }
 
-      function openTaskModal(taskId, presetAppId) {
-        const isEdit = Boolean(taskId);
-        const task = isEdit ? state.tasks.find(function (t) { return t.id === taskId; }) : null;
-        el('taskModalTitle').textContent = isEdit ? 'İşi Düzenle' : 'Yeni İş Kaydı';
-        el('taskMetaLine').textContent = task ? ('ID: ' + task.id + (task.guncelleme_zamani ? ' · Güncelleme: ' + String(task.guncelleme_zamani).slice(0, 16).replace('T', ' ') : '')) : 'Kısa başlık yeterli, detayları sonra ekleyebilirsiniz.';
-        el('btnDeleteTask').classList.toggle('hidden', !isEdit);
-        el('btnCopySingleTask').classList.toggle('hidden', !isEdit);
-
-        el('tId').value = task ? task.id : '';
-        el('tApp').value = task ? task.uygulama_id : (presetAppId || state.lastAppId || (state.apps[0] && state.apps[0].id) || 'APP-GENEL');
-        el('tDate').value = task ? task.tarih : state.serverDate;
-        el('tTitle').value = task ? task.baslik : '';
-        el('tCategory').value = task ? task.kategori : state.enums.TASK_CATEGORIES[0];
-        renderStatusPills(task ? task.durum : 'Devam Ediyor');
-        el('tPriority').value = task ? task.oncelik : 'Orta';
-        el('tHours').value = task ? task.sure_saat : 1;
-        el('tOwner').value = task ? (task.sorumlu || state.settings.varsayilan_sorumlu) : state.settings.varsayilan_sorumlu;
-        el('tLink').value = task ? (task.link || '') : '';
-        el('tDetail').value = task ? (task.detay || '') : '';
-        el('tBlocker').value = task ? (task.engel_notu || '') : '';
-
+      function openTaskModal(id) {
+        const t = state.tasks.find(function (x) { return x.id === id; });
+        if (!t) return;
+        el('tId').value = t.id;
+        el('tTitle').value = t.baslik || '';
+        el('tApp').value = t.uygulama_id || state.lastAppId;
+        el('tDate').value = t.tarih || state.serverDate;
+        el('tDetail').value = t.detay || '';
+        el('tBlocker').value = t.engel_notu || '';
+        el('tHours').value = t.sure_saat || 1;
+        el('tLink').value = t.link || '';
+        el('tCategory').value = t.kategori || 'Özellik';
+        el('tPriority').value = t.oncelik || 'Orta';
+        el('tOwner').value = t.sorumlu || state.settings.varsayilan_sorumlu;
+        renderStatusPills(t.durum === 'İncelemede' ? 'Devam Ediyor' : (t.durum || 'Devam Ediyor'));
         openModal('taskModal');
-        setTimeout(function () { el('tTitle').focus(); }, 60);
       }
 
-      function openAppModal(appId) {
-        const isEdit = Boolean(appId);
-        const app = isEdit ? state.apps.find(function (a) { return a.id === appId; }) : null;
-        el('appModalTitle').textContent = isEdit ? 'Uygulamayı Düzenle' : 'Yeni Uygulama';
-        el('btnDeleteApp').classList.toggle('hidden', !isEdit);
-        el('aId').value = app ? app.id : '';
-        el('aName').value = app ? app.ad : '';
-        el('aCategory').value = app ? app.kategori : state.enums.APP_CATEGORIES[0];
-        el('aStatus').value = app ? app.durum : 'Aktif';
-        el('aOwner').value = app ? (app.sorumlu || state.settings.varsayilan_sorumlu) : state.settings.varsayilan_sorumlu;
-        el('aUrl').value = app ? (app.repo_url || '') : '';
-        el('aNotes').value = app ? (app.notlar || '') : '';
+      function openAppModal(id) {
+        const a = id ? state.apps.find(function (x) { return x.id === id; }) : null;
+        el('appModalTitle').textContent = a ? 'Uygulamayı Düzenle' : 'Yeni Uygulama';
+        el('btnDeleteApp').classList.toggle('hidden', !a);
+        el('aId').value = a ? a.id : '';
+        el('aName').value = a ? a.ad : '';
+        el('aStatus').value = a ? a.durum : 'Geliştirmede';
+        el('aNotes').value = a ? (a.notlar || '') : '';
+        el('aUrl').value = a ? (a.repo_url || '') : '';
+        el('aCategory').value = a ? (a.kategori || 'Web Uygulaması') : 'Web Uygulaması';
+        el('aOwner').value = a ? (a.sorumlu || state.settings.varsayilan_sorumlu) : state.settings.varsayilan_sorumlu;
         openModal('appModal');
         setTimeout(function () { el('aName').focus(); }, 50);
       }
 
-      function openSettingsModal() {
-        el('sBrand').value = state.settings.marka_adi || 'DevLog CRM';
-        el('sGoal').value = state.settings.gunluk_hedef_saat || 8;
-        el('sMembers').value = (state.settings.ekip_uyeleri || []).join(', ');
-        el('sDefaultOwner').value = state.settings.varsayilan_sorumlu || 'Yönetici';
-        openModal('settingsModal');
-      }
-
       function upsertTask(task) {
-        const idx = state.tasks.findIndex(function (t) { return t.id === task.id; });
-        if (idx >= 0) state.tasks[idx] = task;
+        const i = state.tasks.findIndex(function (x) { return x.id === task.id; });
+        if (i >= 0) state.tasks[i] = task;
         else state.tasks.unshift(task);
         state.tasks.sort(function (a, b) {
           if (a.tarih !== b.tarih) return a.tarih < b.tarih ? 1 : -1;
@@ -1624,64 +728,36 @@
         });
       }
 
-      function quickSetStatus(taskId, newStatus) {
-        const task = state.tasks.find(function (t) { return t.id === taskId; });
-        if (!task || task.durum === newStatus) return;
-        const prev = task.durum;
-        task.durum = newStatus;
+      function toggleDone(id) {
+        const t = state.tasks.find(function (x) { return x.id === id; });
+        if (!t) return;
+        const prev = t.durum;
+        t.durum = prev === 'Tamamlandı' ? 'Devam Ediyor' : 'Tamamlandı';
         renderAll();
-        callServer('updateTaskStatus', taskId, newStatus)
-          .then(function () { showToast('Durum: ' + newStatus); })
-          .catch(function (err) {
-            task.durum = prev;
-            renderAll();
-            showToast('Güncellenemedi: ' + err.message, true);
-          });
+        callServer('updateTaskStatus', id, t.durum)
+          .then(function () { toast(t.durum === 'Tamamlandı' ? 'Tamamlandı.' : 'Yeniden açıldı.'); })
+          .catch(function (e) { t.durum = prev; renderAll(); toast(e.message, true); });
       }
-
-      function exportCsv() {
-        const rows = getFilteredTasks();
-        const header = ['ID', 'Tarih', 'Uygulama', 'Başlık', 'Kategori', 'Durum', 'Öncelik', 'Saat', 'Sorumlu', 'Detay', 'Engel', 'Link'];
-        const csvCell = function (v) { return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; };
-        const lines = [header.map(csvCell).join(';')];
-        rows.forEach(function (t) {
-          lines.push([t.id, t.tarih, t.uygulama_adi, t.baslik, t.kategori, t.durum, t.oncelik, t.sure_saat, t.sorumlu, t.detay, t.engel_notu, t.link].map(csvCell).join(';'));
-        });
-        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'DevLog_CRM_' + state.serverDate + '.csv';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast('CSV indirildi.');
-      }
-
-      /* =========================================================
-       * Olaylar & Sürükle-Bırak
-       * ========================================================= */
 
       function bindEvents() {
-        el('btnTheme').addEventListener('click', toggleTheme);
+        el('btnTheme').addEventListener('click', function () {
+          const dark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('devlog_theme', dark ? 'dark' : 'light');
+        });
         el('btnRefresh').addEventListener('click', loadData);
         el('btnRetry').addEventListener('click', loadData);
-        el('btnNewTask').addEventListener('click', function () { openTaskModal(null, null); });
         el('btnNewApp').addEventListener('click', function () { openAppModal(null); });
-        el('sideAddApp').addEventListener('click', function () { openAppModal(null); });
-        el('btnSettings').addEventListener('click', openSettingsModal);
-        el('btnExportCsv').addEventListener('click', exportCsv);
-
-        ['btnOpenConnect', 'sideConnectBtn', 'btnBannerConnect'].forEach(function (id) {
-          el(id).addEventListener('click', function () {
-            closeModal('settingsModal');
-            openConnectModal('');
-          });
+        el('btnSettings').addEventListener('click', function () {
+          el('sBrand').value = state.settings.marka_adi || 'DevLog CRM';
+          el('sMembers').value = (state.settings.ekip_uyeleri || []).join(', ');
+          openModal('settingsModal');
         });
-
+        el('btnOpenConnect').addEventListener('click', function () { closeModal('settingsModal'); openConnect(''); });
+        el('btnBannerConnect').addEventListener('click', function () { openConnect(''); });
         el('btnUseDemo').addEventListener('click', function () {
           localStorage.setItem('devlog_demo_mode', '1');
           closeModal('connectModal');
           loadData();
-          showToast('Önizleme modu açıldı.');
         });
         el('btnDisconnect').addEventListener('click', function () {
           localStorage.removeItem('devlog_api_url');
@@ -1689,14 +765,13 @@
           localStorage.setItem('devlog_demo_mode', '1');
           closeModal('connectModal');
           loadData();
-          showToast('Bağlantı kesildi.');
         });
         el('connectForm').addEventListener('submit', function (e) {
           e.preventDefault();
           const url = el('cUrl').value.trim();
           const token = el('cToken').value.trim();
           if (!/^https:\/\/script\.google\.com\//.test(url)) {
-            el('connectError').textContent = 'Geçerli bir Apps Script /exec adresi girin.';
+            el('connectError').textContent = 'Geçerli bir /exec adresi girin.';
             el('connectError').classList.remove('hidden');
             return;
           }
@@ -1707,236 +782,103 @@
           loadData();
         });
 
-        ['table', 'board', 'timeline'].forEach(function (v) {
-          el('view' + v.charAt(0).toUpperCase() + v.slice(1) + 'Btn').addEventListener('click', function () {
-            state.taskView = v;
-            localStorage.setItem('devlog_task_view', v);
-            renderTasks();
-          });
-        });
-
-        el('btnClearFilters').addEventListener('click', function () {
-          el('fSearch').value = '';
-          el('fApp').value = '';
-          el('fStatus').value = '';
-          el('fCategory').value = '';
-          el('fOwner').value = '';
-          el('fDateRange').value = 'all';
-          renderSidebarMeta();
-          renderTasks();
-        });
-
-        ['fSearch', 'fStatus', 'fCategory', 'fOwner', 'fDateRange'].forEach(function (id) {
-          el(id).addEventListener('input', renderTasks);
-          el(id).addEventListener('change', renderTasks);
-        });
-
         el('reportDate').addEventListener('change', renderReport);
-        el('reportFormat').addEventListener('change', renderReport);
-        el('btnReportPrev').addEventListener('click', function () {
-          el('reportDate').value = shiftDate(el('reportDate').value || state.serverDate, -1);
-          renderReport();
-        });
-        el('btnReportNext').addEventListener('click', function () {
-          el('reportDate').value = shiftDate(el('reportDate').value || state.serverDate, 1);
-          renderReport();
-        });
-        el('btnReportToday').addEventListener('click', function () {
-          el('reportDate').value = state.serverDate;
-          renderReport();
-        });
-        el('btnCopyReport').addEventListener('click', function () { copyText(el('reportText').value, 'Günlük özet kopyalandı.'); });
-        el('btnCopySingleTask').addEventListener('click', function () {
-          const t = state.tasks.find(function (x) { return x.id === el('tId').value; });
-          if (!t) return;
-          const msg = '[' + t.uygulama_adi + '] ' + t.baslik + ' — ' + t.durum + ' (' + fmtHours(t.sure_saat) + 's)' +
-            (t.detay ? '\nNot: ' + t.detay : '') + (t.engel_notu ? '\nEngel: ' + t.engel_notu : '');
-          copyText(msg, 'İş özeti kopyalandı.');
+        el('btnReportPrev').addEventListener('click', function () { el('reportDate').value = shiftDate(el('reportDate').value || state.serverDate, -1); renderReport(); });
+        el('btnReportNext').addEventListener('click', function () { el('reportDate').value = shiftDate(el('reportDate').value || state.serverDate, 1); renderReport(); });
+        el('btnCopyReport').addEventListener('click', function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(el('reportText').value).then(function () { toast('Kopyalandı.'); });
+          else { el('reportText').select(); document.execCommand('copy'); toast('Kopyalandı.'); }
         });
 
-        // Hızlı saat çipleri
-        document.querySelectorAll('[data-q-hour]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const val = btn.getAttribute('data-q-hour');
-            el('qHours').value = val;
-            document.querySelectorAll('[data-q-hour]').forEach(function (b) {
-              const active = b.getAttribute('data-q-hour') === val;
-              b.className = 'q-hour-chip px-2 py-0.5 rounded-md text-[11px] font-medium border tabular-nums ' +
-                (active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-zinc-200 dark:border-zinc-700 hover:border-indigo-500');
-            });
-          });
-        });
-
-        // Delegasyon
         document.body.addEventListener('click', function (e) {
-          const tabBtn = e.target.closest('[data-tab]');
-          if (tabBtn) return switchTab(tabBtn.getAttribute('data-tab'));
-
-          const goTab = e.target.closest('[data-go-tab]');
-          if (goTab) return switchTab(goTab.getAttribute('data-go-tab'));
-
-          const closeTarget = e.target.closest('[data-close]');
-          if (closeTarget) return closeModal(closeTarget.getAttribute('data-close'));
-
-          const pickStatus = e.target.closest('[data-pick-status]');
-          if (pickStatus) return renderStatusPills(pickStatus.getAttribute('data-pick-status'));
-
-          const qsBtn = e.target.closest('[data-quick-status]');
-          if (qsBtn) {
-            el('fStatus').value = qsBtn.getAttribute('data-quick-status');
-            return renderTasks();
-          }
-
-          const filterAppBtn = e.target.closest('[data-filter-app]');
-          if (filterAppBtn) {
-            el('fApp').value = filterAppBtn.getAttribute('data-filter-app');
-            return switchTab('tasks');
-          }
-
-          const chipApp = e.target.closest('[data-chip-app]');
-          if (chipApp) {
-            el('fApp').value = chipApp.getAttribute('data-chip-app');
-            renderSidebarMeta();
-            return renderTasks();
-          }
-
-          const toggleDoneBtn = e.target.closest('[data-toggle-done]');
-          if (toggleDoneBtn) {
-            const tid = toggleDoneBtn.getAttribute('data-toggle-done');
-            const task = state.tasks.find(function (t) { return t.id === tid; });
-            if (task) quickSetStatus(tid, task.durum === 'Tamamlandı' ? 'Devam Ediyor' : 'Tamamlandı');
-            return;
-          }
-
-          const addForEl = e.target.closest('[data-add-task-for]');
-          if (addForEl) return openTaskModal(null, addForEl.getAttribute('data-add-task-for'));
-
-          const editAppEl = e.target.closest('[data-edit-app]');
-          if (editAppEl) return openAppModal(editAppEl.getAttribute('data-edit-app'));
-
-          const editTaskEl = e.target.closest('[data-edit-task]');
-          if (editTaskEl && !e.target.matches('select, a')) {
-            return openTaskModal(editTaskEl.getAttribute('data-edit-task'), null);
-          }
+          const tab = e.target.closest('[data-tab]');
+          if (tab) return switchTab(tab.getAttribute('data-tab'));
+          const close = e.target.closest('[data-close]');
+          if (close) return closeModal(close.getAttribute('data-close'));
+          const chip = e.target.closest('[data-chip-app]');
+          if (chip) { state.filterApp = chip.getAttribute('data-chip-app'); return renderTasks(); }
+          const show = e.target.closest('[data-show]');
+          if (show) { state.showMode = show.getAttribute('data-show'); return renderTasks(); }
+          const pick = e.target.closest('[data-pick-status]');
+          if (pick) return renderStatusPills(pick.getAttribute('data-pick-status'));
+          const tog = e.target.closest('[data-toggle]');
+          if (tog) return toggleDone(tog.getAttribute('data-toggle'));
+          const openApp = e.target.closest('[data-open-app]');
+          if (openApp) { state.filterApp = openApp.getAttribute('data-open-app'); return switchTab('tasks'); }
+          const editApp = e.target.closest('[data-edit-app]');
+          if (editApp) return openAppModal(editApp.getAttribute('data-edit-app'));
+          const editTask = e.target.closest('[data-edit-task]');
+          if (editTask) return openTaskModal(editTask.getAttribute('data-edit-task'));
         });
 
-        // Hızlı durum select
-        document.body.addEventListener('change', function (e) {
-          const tid = e.target.getAttribute('data-status-id');
-          if (tid) quickSetStatus(tid, e.target.value);
-        });
-
-        // Sürükle-Bırak Kanban
-        document.body.addEventListener('dragstart', function (e) {
-          const card = e.target.closest('[data-drag-id]');
-          if (!card) return;
-          state.dragTaskId = card.getAttribute('data-drag-id');
-          card.classList.add('dragging-card');
-          e.dataTransfer.effectAllowed = 'move';
-        });
-        document.body.addEventListener('dragend', function (e) {
-          const card = e.target.closest('[data-drag-id]');
-          if (card) card.classList.remove('dragging-card');
-          document.querySelectorAll('.kanban-drop-active').forEach(function (c) { c.classList.remove('kanban-drop-active'); });
-        });
-        document.body.addEventListener('dragover', function (e) {
-          const col = e.target.closest('[data-drop-status]');
-          if (!col || !state.dragTaskId) return;
-          e.preventDefault();
-          col.classList.add('kanban-drop-active');
-        });
-        document.body.addEventListener('dragleave', function (e) {
-          const col = e.target.closest('[data-drop-status]');
-          if (col && !col.contains(e.relatedTarget)) col.classList.remove('kanban-drop-active');
-        });
-        document.body.addEventListener('drop', function (e) {
-          const col = e.target.closest('[data-drop-status]');
-          if (!col || !state.dragTaskId) return;
-          e.preventDefault();
-          col.classList.remove('kanban-drop-active');
-          const newStatus = col.getAttribute('data-drop-status');
-          const id = state.dragTaskId;
-          state.dragTaskId = null;
-          quickSetStatus(id, newStatus);
-        });
-
-        // Formlar
         el('quickAddForm').addEventListener('submit', function (e) {
           e.preventDefault();
           const title = el('qTitle').value.trim();
           if (!title) return;
           const appId = el('qApp').value;
-          const foundApp = state.apps.find(function (a) { return a.id === appId; });
+          const app = state.apps.find(function (a) { return a.id === appId; });
           state.lastAppId = appId;
-          const payload = {
+          callServer('saveTask', {
             tarih: state.serverDate,
             uygulama_id: appId,
-            uygulama_adi: foundApp ? foundApp.ad : 'Genel',
+            uygulama_adi: app ? app.ad : 'Genel',
             baslik: title,
             kategori: 'Özellik',
-            durum: el('qStatus').value,
+            durum: 'Devam Ediyor',
             oncelik: 'Orta',
-            sure_saat: Number(el('qHours').value) || 0,
+            sure_saat: 1,
             sorumlu: state.settings.varsayilan_sorumlu
-          };
-          callServer('saveTask', payload)
-            .then(function (res) {
-              upsertTask(res.task);
-              el('qTitle').value = '';
-              renderAll();
-              showToast('İş eklendi.');
-            })
-            .catch(function (err) { showToast('Kaydedilemedi: ' + err.message, true); });
+          }).then(function (r) {
+            upsertTask(r.task);
+            el('qTitle').value = '';
+            renderAll();
+            toast('Eklendi.');
+          }).catch(function (err) { toast(err.message, true); });
         });
 
         el('taskForm').addEventListener('submit', function (e) {
           e.preventDefault();
           const appId = el('tApp').value;
-          const foundApp = state.apps.find(function (a) { return a.id === appId; });
-          state.lastAppId = appId;
-          const payload = {
+          const app = state.apps.find(function (a) { return a.id === appId; });
+          el('btnSaveTask').disabled = true;
+          callServer('saveTask', {
             id: el('tId').value.trim(),
             tarih: el('tDate').value,
             uygulama_id: appId,
-            uygulama_adi: foundApp ? foundApp.ad : 'Genel',
+            uygulama_adi: app ? app.ad : 'Genel',
             baslik: el('tTitle').value.trim(),
             kategori: el('tCategory').value,
             durum: el('tStatus').value,
             oncelik: el('tPriority').value,
             sure_saat: Number(el('tHours').value) || 0,
             sorumlu: el('tOwner').value,
-            link: el('tLink').value.trim(),
             detay: el('tDetail').value.trim(),
-            engel_notu: el('tBlocker').value.trim()
-          };
-          el('btnSaveTask').disabled = true;
-          callServer('saveTask', payload)
-            .then(function (res) {
-              upsertTask(res.task);
-              closeModal('taskModal');
-              renderAll();
-              showToast(payload.id ? 'İş güncellendi.' : 'Yeni iş kaydedildi.');
-            })
-            .catch(function (err) { showToast('Hata: ' + err.message, true); })
+            engel_notu: el('tBlocker').value.trim(),
+            link: el('tLink').value.trim()
+          }).then(function (r) {
+            upsertTask(r.task);
+            closeModal('taskModal');
+            renderAll();
+            toast('Kaydedildi.');
+          }).catch(function (err) { toast(err.message, true); })
             .finally(function () { el('btnSaveTask').disabled = false; });
         });
 
         el('btnDeleteTask').addEventListener('click', function () {
           const id = el('tId').value.trim();
-          if (!id || !confirm('Bu iş kaydı kalıcı olarak silinsin mi?')) return;
-          callServer('deleteTask', id)
-            .then(function () {
-              state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
-              closeModal('taskModal');
-              renderAll();
-              showToast('İş silindi.');
-            })
-            .catch(function (err) { showToast('Silinemedi: ' + err.message, true); });
+          if (!id || !confirm('Bu iş silinsin mi?')) return;
+          callServer('deleteTask', id).then(function () {
+            state.tasks = state.tasks.filter(function (x) { return x.id !== id; });
+            closeModal('taskModal');
+            renderAll();
+            toast('Silindi.');
+          }).catch(function (err) { toast(err.message, true); });
         });
 
         el('appForm').addEventListener('submit', function (e) {
           e.preventDefault();
-          const payload = {
+          el('btnSaveApp').disabled = true;
+          callServer('saveApp', {
             id: el('aId').value.trim(),
             ad: el('aName').value.trim(),
             kategori: el('aCategory').value,
@@ -1944,77 +886,51 @@
             sorumlu: el('aOwner').value,
             repo_url: el('aUrl').value.trim(),
             notlar: el('aNotes').value.trim()
-          };
-          el('btnSaveApp').disabled = true;
-          callServer('saveApp', payload)
-            .then(function (res) {
-              const idx = state.apps.findIndex(function (a) { return a.id === res.app.id; });
-              if (idx >= 0) {
-                state.apps[idx] = res.app;
-                state.tasks.forEach(function (t) {
-                  if (t.uygulama_id === res.app.id) t.uygulama_adi = res.app.ad;
-                });
-              } else {
-                state.apps.push(res.app);
-              }
-              populateSelects();
-              closeModal('appModal');
-              renderAll();
-              showToast('Uygulama kaydedildi.');
-            })
-            .catch(function (err) { showToast('Hata: ' + err.message, true); })
+          }).then(function (r) {
+            const i = state.apps.findIndex(function (x) { return x.id === r.app.id; });
+            if (i >= 0) {
+              state.apps[i] = r.app;
+              state.tasks.forEach(function (t) { if (t.uygulama_id === r.app.id) t.uygulama_adi = r.app.ad; });
+            } else state.apps.push(r.app);
+            fillAppSelects();
+            closeModal('appModal');
+            renderAll();
+            toast('Kaydedildi.');
+          }).catch(function (err) { toast(err.message, true); })
             .finally(function () { el('btnSaveApp').disabled = false; });
         });
 
         el('btnDeleteApp').addEventListener('click', function () {
           const id = el('aId').value.trim();
-          if (!id || !confirm('Bu uygulama envanterden silinsin mi? (Geçmiş iş kayıtları korunur.)')) return;
-          callServer('deleteApp', id)
-            .then(function () {
-              state.apps = state.apps.filter(function (a) { return a.id !== id; });
-              if (el('fApp').value === id) el('fApp').value = '';
-              populateSelects();
-              closeModal('appModal');
-              renderAll();
-              showToast('Uygulama silindi.');
-            })
-            .catch(function (err) { showToast('Silinemedi: ' + err.message, true); });
+          if (!id || !confirm('Bu uygulama silinsin mi?')) return;
+          callServer('deleteApp', id).then(function () {
+            state.apps = state.apps.filter(function (x) { return x.id !== id; });
+            if (state.filterApp === id) state.filterApp = '';
+            fillAppSelects();
+            closeModal('appModal');
+            renderAll();
+            toast('Silindi.');
+          }).catch(function (err) { toast(err.message, true); });
         });
 
         el('settingsForm').addEventListener('submit', function (e) {
           e.preventDefault();
           const members = el('sMembers').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-          const payload = {
+          callServer('saveSettings', {
             marka_adi: el('sBrand').value.trim() || 'DevLog CRM',
-            gunluk_hedef_saat: Number(el('sGoal').value) || 8,
+            gunluk_hedef_saat: state.settings.gunluk_hedef_saat || 8,
             ekip_uyeleri: members.length ? members : ['Yönetici'],
-            varsayilan_sorumlu: el('sDefaultOwner').value.trim() || (members[0] || 'Yönetici')
-          };
-          callServer('saveSettings', payload)
-            .then(function (res) {
-              state.settings = res.settings;
-              el('brandTitleDesktop').textContent = state.settings.marka_adi;
-              populateSelects();
-              closeModal('settingsModal');
-              renderAll();
-              showToast('Ayarlar kaydedildi.');
-            })
-            .catch(function (err) { showToast('Hata: ' + err.message, true); });
+            varsayilan_sorumlu: (members[0] || 'Yönetici')
+          }).then(function (r) {
+            state.settings = r.settings;
+            el('brandTitle').textContent = state.settings.marka_adi;
+            closeModal('settingsModal');
+            toast('Kaydedildi.');
+          }).catch(function (err) { toast(err.message, true); });
         });
 
-        // Klavye kısayolları
         document.addEventListener('keydown', function (e) {
-          const inInput = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-          if (e.key === 'Escape') {
-            ['taskModal', 'appModal', 'settingsModal', 'connectModal'].forEach(closeModal);
-          } else if (!inInput && e.key.toLowerCase() === 'n') {
-            e.preventDefault();
-            openTaskModal(null, null);
-          } else if (!inInput && e.key === '/') {
-            e.preventDefault();
-            switchTab('tasks');
-            setTimeout(function () { el('fSearch').focus(); }, 30);
-          }
+          if (e.key === 'Escape') ['taskModal', 'appModal', 'settingsModal', 'connectModal'].forEach(closeModal);
         });
       }
 
