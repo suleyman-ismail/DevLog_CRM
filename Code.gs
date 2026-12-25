@@ -9,7 +9,9 @@
  */
 
 const CONFIG = {
-  VERSION: '2.1.0',
+  VERSION: '2.2.0',
+  CACHE_KEY: 'DEVLOG_BOOTSTRAP_V1',
+  CACHE_TTL_SEC: 60,
   APP_TITLE: 'DevLog CRM',
   TIMEZONE: 'Europe/Sofia',
   TOKEN_PROP: 'DEVLOG_TOKEN',
@@ -296,6 +298,7 @@ function setupSheets() {
     // Sessiz geç
   }
 
+  clearBootstrapCache_();
   return { ok: true, message: 'Sayfalar hazır.' };
 }
 
@@ -332,6 +335,7 @@ function seedSampleData() {
       taskSheet.getRange(2, 1, sampleTasks.length, CONFIG.HEADERS.TASKS.length).setValues(sampleTasks);
     }
 
+    clearBootstrapCache_();
     return { ok: true, message: 'Örnek veriler yüklendi.' };
   } finally {
     lock.releaseLock();
@@ -342,7 +346,39 @@ function seedSampleData() {
  * Frontend API (google.script.run + doPost)
  * ========================================================= */
 
+function readBootstrapCache_() {
+  try {
+    const raw = CacheService.getScriptCache().get(CONFIG.CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function writeBootstrapCache_(data) {
+  try {
+    const serialized = JSON.stringify(data);
+    if (serialized.length < 95000) {
+      CacheService.getScriptCache().put(CONFIG.CACHE_KEY, serialized, CONFIG.CACHE_TTL_SEC);
+    }
+  } catch (err) {
+    // Önbellek yazılamazsa sessiz geç
+  }
+}
+
+function clearBootstrapCache_() {
+  try {
+    CacheService.getScriptCache().remove(CONFIG.CACHE_KEY);
+  } catch (err) {
+    // Sessiz geç
+  }
+}
+
 function getBootstrapData() {
+  const cached = readBootstrapCache_();
+  if (cached && cached.ok) {
+    return cached;
+  }
   ensureSheetsInitialized_();
   const ss = getSpreadsheet_();
   const apps = readObjects_(ss.getSheetByName(CONFIG.SHEETS.APPS), CONFIG.HEADERS.APPS);
@@ -372,7 +408,7 @@ function getBootstrapData() {
     userEmail = '';
   }
 
-  return {
+  const payload = {
     ok: true,
     version: CONFIG.VERSION,
     serverDate: todayStr_(),
@@ -385,6 +421,8 @@ function getBootstrapData() {
     }),
     tasks: tasks
   };
+  writeBootstrapCache_(payload);
+  return payload;
 }
 
 function saveTask(payload) {
@@ -458,6 +496,7 @@ function saveTask(payload) {
       taskSheet.appendRow(rowValues);
     }
 
+    clearBootstrapCache_();
     return {
       ok: true,
       task: {
@@ -500,6 +539,7 @@ function updateTaskStatus(id, newStatus) {
     const now = nowIso_();
     sheet.getRange(rowIdx, 7).setValue(sanitizeCell_(status));
     sheet.getRange(rowIdx, 15).setValue(now);
+    clearBootstrapCache_();
     return { ok: true, id: cleanId, durum: status, guncelleme_zamani: now };
   } finally {
     lock.releaseLock();
@@ -517,6 +557,7 @@ function deleteTask(id) {
     const sheet = getSpreadsheet_().getSheetByName(CONFIG.SHEETS.TASKS);
     const rowIdx = findRowIndexById_(sheet, cleanId);
     if (rowIdx < 2) throw new Error('Kayıt bulunamadı.');
+    clearBootstrapCache_();
     sheet.deleteRow(rowIdx);
     return { ok: true, id: cleanId };
   } finally {
@@ -587,6 +628,7 @@ function saveApp(payload) {
       sheet.appendRow(rowValues);
     }
 
+    clearBootstrapCache_();
     return {
       ok: true,
       app: {
@@ -618,6 +660,7 @@ function deleteApp(id) {
     const sheet = getSpreadsheet_().getSheetByName(CONFIG.SHEETS.APPS);
     const rowIdx = findRowIndexById_(sheet, cleanId);
     if (rowIdx < 2) throw new Error('Uygulama bulunamadı.');
+    clearBootstrapCache_();
     sheet.deleteRow(rowIdx);
     return { ok: true, id: cleanId };
   } finally {
@@ -656,6 +699,7 @@ function saveSettings(payload) {
     }
     sheet.getRange(2, 1, rows.length, 2).setValues(rows);
 
+    clearBootstrapCache_();
     return {
       ok: true,
       settings: {
@@ -788,16 +832,17 @@ function ensureSheetWithHeaders_(ss, name, headers, headerBg) {
 
 function readObjects_(sheet, headers) {
   if (!sheet) return [];
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return [];
-  const values = sheet.getRange(2, 1, lastRow - 1, headers.length).getValues();
+  const allValues = sheet.getDataRange().getValues();
+  if (allValues.length < 2) return [];
+  const values = allValues.slice(1);
   const result = [];
   for (let i = 0; i < values.length; i++) {
     const row = values[i];
     if (!row[0] && !row[1] && !row[4]) continue;
     const obj = {};
     for (let j = 0; j < headers.length; j++) {
-      obj[headers[j]] = row[j] instanceof Date ? normalizeDateValue_(row[j]) : row[j];
+      const cell = j < row.length ? row[j] : '';
+      obj[headers[j]] = cell instanceof Date ? normalizeDateValue_(cell) : cell;
     }
     result.push(obj);
   }
@@ -807,9 +852,9 @@ function readObjects_(sheet, headers) {
 function readKeyValue_(sheet) {
   const map = {};
   if (!sheet) return map;
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return map;
-  const values = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  const allValues = sheet.getDataRange().getValues();
+  if (allValues.length < 2) return map;
+  const values = allValues.slice(1);
   for (let i = 0; i < values.length; i++) {
     const key = String(values[i][0] || '').trim();
     if (key) {
