@@ -9,7 +9,7 @@
  */
 
 const CONFIG = {
-  VERSION: '2.0.0',
+  VERSION: '2.1.0',
   APP_TITLE: 'DevLog CRM',
   TIMEZONE: 'Europe/Sofia',
   TOKEN_PROP: 'DEVLOG_TOKEN',
@@ -27,7 +27,9 @@ const CONFIG = {
       'sorumlu',
       'repo_url',
       'notlar',
-      'olusturma_tarihi'
+      'olusturma_tarihi',
+      'platformlar',
+      'yayin_bilgisi'
     ],
     TASKS: [
       'id',
@@ -542,6 +544,8 @@ function saveApp(payload) {
     const sorumlu = String(payload.sorumlu || '').trim();
     const repoUrl = sanitizeUrl_(String(payload.repo_url || '').trim());
     const notlar = String(payload.notlar || '').trim();
+    const platformlar = String(payload.platformlar || '').trim();
+    const yayinBilgisi = String(payload.yayin_bilgisi || '').trim();
     const rowIdx = findRowIndexById_(sheet, id);
     let olusturma = todayStr_();
 
@@ -558,7 +562,9 @@ function saveApp(payload) {
       sanitizeCell_(sorumlu),
       repoUrl,
       sanitizeCell_(notlar),
-      olusturma
+      olusturma,
+      sanitizeCell_(platformlar),
+      sanitizeCell_(yayinBilgisi)
     ];
 
     if (rowIdx > 0) {
@@ -591,7 +597,9 @@ function saveApp(payload) {
         sorumlu: sorumlu,
         repo_url: repoUrl,
         notlar: notlar,
-        olusturma_tarihi: olusturma
+        olusturma_tarihi: olusturma,
+        platformlar: platformlar,
+        yayin_bilgisi: yayinBilgisi
       }
     };
   } finally {
@@ -767,6 +775,13 @@ function ensureSheetWithHeaders_(ss, name, headers, headerBg) {
     const headerRange = sheet.getRange(1, 1, 1, headers.length);
     headerRange.setValues([headers]);
     headerRange.setBackground(headerBg).setFontColor('#ffffff').setFontWeight('bold');
+  } else {
+    headers.forEach(function (h, idx) {
+      if (!firstRow[idx]) {
+        const cell = sheet.getRange(1, idx + 1);
+        cell.setValue(h).setBackground(headerBg).setFontColor('#ffffff').setFontWeight('bold');
+      }
+    });
   }
   return sheet;
 }

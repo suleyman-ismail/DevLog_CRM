@@ -235,8 +235,16 @@
           <input id="aNotes" type="text" placeholder="Opsiyonel" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label for="aUrl" class="block text-xs text-zinc-500 mb-1">Link (opsiyonel)</label>
+          <label for="aUrl" class="block text-xs text-zinc-500 mb-1">Repo / Canlı Link</label>
           <input id="aUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="aPlatforms" class="block text-xs text-zinc-500 mb-1">Platform &amp; Araçlar (virgülle)</label>
+          <input id="aPlatforms" type="text" placeholder="Örn: GitHub Pages, Apps Script, Google Sheets" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="aDeploy" class="block text-xs text-zinc-500 mb-1">Nerede &amp; Nasıl Yayında?</label>
+          <textarea id="aDeploy" rows="2" placeholder="Örn: Arayüz: GitHub Pages · API: Apps Script · Veri: Sheets" class="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
         </div>
         <div class="flex items-center justify-between pt-2">
           <button id="btnDeleteApp" type="button" class="hidden text-xs font-medium text-red-600 hover:underline">Sil</button>
@@ -438,8 +446,8 @@
             enums: state.enums,
             settings: state.settings,
             apps: [
-              { id: 'APP-1', ad: 'Web Portalı', durum: 'Aktif', notlar: 'Ana web uygulaması' },
-              { id: 'APP-2', ad: 'Mobil Uygulama', durum: 'Geliştirmede', notlar: 'Saha uygulaması' }
+              { id: 'APP-1', ad: 'Web Portalı', durum: 'Aktif', notlar: 'Ana web uygulaması', platformlar: 'React, Tailwind CSS, GitHub Pages, Supabase', yayin_bilgisi: 'Arayüz: GitHub Pages (main) · Veri: PostgreSQL / Supabase' },
+              { id: 'APP-2', ad: 'Takip Aracı', durum: 'Geliştirmede', notlar: 'Günlük iş kaydı', platformlar: 'GitHub Pages, Apps Script, Google Sheets', yayin_bilgisi: 'Arayüz: GitHub Pages · API: Apps Script /exec · Veri: Google Sheets' }
             ],
             tasks: [
               { id: 'IS-1', tarih: today, uygulama_id: 'APP-2', uygulama_adi: 'Mobil Uygulama', baslik: 'Fotoğraf yükleme akışı', durum: 'Devam Ediyor', detay: 'Yeniden deneme eklenecek.', engel_notu: '', sure_saat: 2 },
@@ -638,18 +646,32 @@
           const open = ts.filter(function (t) { return t.durum !== 'Tamamlandı'; }).length;
           const done = ts.length - open;
           const href = safeHref(a.repo_url);
-          return '<div class="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/40">' +
-            '<button type="button" data-open-app="' + esc(a.id) + '" class="flex items-center gap-3 min-w-0 flex-1 text-left">' +
-              '<span class="w-8 h-8 rounded-lg ' + colorFor(a.id) + ' text-white text-xs font-bold flex items-center justify-center shrink-0">' + esc(String(a.ad || 'A').slice(0, 2).toUpperCase()) + '</span>' +
-              '<div class="min-w-0">' +
-                '<p class="text-sm font-medium truncate">' + esc(a.ad) + '</p>' +
-                '<p class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">' + open + ' açık · ' + done + ' bitti' + (a.notlar ? ' · ' + esc(a.notlar) : '') + '</p>' +
+          const platforms = String(a.platformlar || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+          const deployInfo = String(a.yayin_bilgisi || '').trim();
+          return '<div class="px-4 py-4 space-y-2.5 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30">' +
+            '<div class="flex items-center justify-between gap-3">' +
+              '<button type="button" data-open-app="' + esc(a.id) + '" class="flex items-center gap-3 min-w-0 flex-1 text-left">' +
+                '<span class="w-8 h-8 rounded-lg ' + colorFor(a.id) + ' text-white text-xs font-bold flex items-center justify-center shrink-0">' + esc(String(a.ad || 'A').slice(0, 2).toUpperCase()) + '</span>' +
+                '<div class="min-w-0">' +
+                  '<p class="text-sm font-semibold truncate">' + esc(a.ad) + '</p>' +
+                  '<p class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">' + open + ' açık · ' + done + ' bitti' + (a.notlar ? ' · ' + esc(a.notlar) : '') + '</p>' +
+                '</div>' +
+              '</button>' +
+              '<div class="flex items-center gap-2 shrink-0 text-xs">' +
+                (href ? '<a href="' + href + '" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-indigo-600 px-1" aria-label="Link">↗</a>' : '') +
+                '<button type="button" data-edit-app="' + esc(a.id) + '" class="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">Düzenle</button>' +
               '</div>' +
-            '</button>' +
-            '<div class="flex items-center gap-2 shrink-0 text-xs">' +
-              (href ? '<a href="' + href + '" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-indigo-600 px-1" aria-label="Link">↗</a>' : '') +
-              '<button type="button" data-edit-app="' + esc(a.id) + '" class="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">Düzenle</button>' +
             '</div>' +
+            (platforms.length || deployInfo
+              ? '<div class="pl-11 space-y-1.5">' +
+                  (platforms.length
+                    ? '<div class="flex flex-wrap gap-1.5">' + platforms.map(function (p) {
+                        return '<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">' + esc(p) + '</span>';
+                      }).join('') + '</div>'
+                    : '') +
+                  (deployInfo ? '<p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed whitespace-pre-line">' + esc(deployInfo) + '</p>' : '') +
+                '</div>'
+              : '') +
           '</div>';
         }).join('');
       }
@@ -712,6 +734,8 @@
         el('aStatus').value = a ? a.durum : 'Geliştirmede';
         el('aNotes').value = a ? (a.notlar || '') : '';
         el('aUrl').value = a ? (a.repo_url || '') : '';
+        el('aPlatforms').value = a ? (a.platformlar || '') : '';
+        el('aDeploy').value = a ? (a.yayin_bilgisi || '') : '';
         el('aCategory').value = a ? (a.kategori || 'Web Uygulaması') : 'Web Uygulaması';
         el('aOwner').value = a ? (a.sorumlu || state.settings.varsayilan_sorumlu) : state.settings.varsayilan_sorumlu;
         openModal('appModal');
@@ -885,7 +909,9 @@
             durum: el('aStatus').value,
             sorumlu: el('aOwner').value,
             repo_url: el('aUrl').value.trim(),
-            notlar: el('aNotes').value.trim()
+            notlar: el('aNotes').value.trim(),
+            platformlar: el('aPlatforms').value.trim(),
+            yayin_bilgisi: el('aDeploy').value.trim()
           }).then(function (r) {
             const i = state.apps.findIndex(function (x) { return x.id === r.app.id; });
             if (i >= 0) {
