@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="manifest" href="manifest.json" />
   <title>DevLog CRM — Günlük Uygulama İş Takibi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -388,9 +390,41 @@
           <label for="sDefaultOwner" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Varsayılan Sorumlu</label>
           <input id="sDefaultOwner" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" data-close="settingsModal" class="px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">İptal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">Kaydet</button>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="btnOpenConnect" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40">API Bağlantısı</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" data-close="settingsModal" class="px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">İptal</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- API Bağlantı Modal (GitHub Pages Modu) -->
+  <div id="connectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="connectModalTitle">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md shadow-xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">DL</div>
+          <h3 id="connectModalTitle" class="font-semibold text-base">Google E-Tablo Bağlantısı</h3>
+        </div>
+        <button type="button" data-close="connectModal" aria-label="Kapat" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+      <form id="connectForm" class="p-5 space-y-3.5">
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">Bu sayfa verilerinizi kendi Google E-Tablo'nuzdan güvenli şifre ile okur. Bilgiler yalnızca bu cihazın tarayıcısında saklanır.</p>
+        <div id="connectError" class="hidden rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 p-2.5 text-xs text-red-700 dark:text-red-300"></div>
+        <div>
+          <label for="cUrl" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Apps Script Web App URL (/exec) *</label>
+          <input id="cUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="cToken" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">API Erişim Şifresi (Token) *</label>
+          <input id="cToken" type="password" required placeholder="E-Tablo menüsünden tanımladığınız şifre" class="w-full px-3 py-2 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-center justify-between pt-2 gap-2">
+          <button id="btnUseDemo" type="button" class="px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">Önizleme Modu</button>
+          <button id="btnConnect" type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">Bağlan</button>
         </div>
       </form>
     </div>
@@ -500,6 +534,14 @@
         toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600);
       }
 
+      function getApiConfig() {
+        return {
+          url: (localStorage.getItem('devlog_api_url') || '').trim(),
+          token: (localStorage.getItem('devlog_api_token') || '').trim(),
+          demo: localStorage.getItem('devlog_demo_mode') === '1'
+        };
+      }
+
       function callServer(fnName) {
         const args = Array.prototype.slice.call(arguments, 1);
         if (IS_GAS) {
@@ -512,7 +554,41 @@
             runner[fnName].apply(runner, args);
           });
         }
-        return mockServer(fnName, args);
+        const cfg = getApiConfig();
+        if (cfg.demo || !cfg.url || !cfg.token) {
+          return mockServer(fnName, args);
+        }
+        return fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: cfg.token, action: fnName, args: args }),
+          redirect: 'follow'
+        })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error('Sunucu yanıtı: HTTP ' + resp.status);
+            return resp.json();
+          })
+          .then(function (data) {
+            if (!data || data.ok === false) {
+              const err = new Error((data && data.error) || 'API hatası.');
+              err.code = data && data.code;
+              throw err;
+            }
+            return data;
+          });
+      }
+
+      function openConnectModal(errorMsg) {
+        const cfg = getApiConfig();
+        el('cUrl').value = cfg.url;
+        el('cToken').value = cfg.token;
+        if (errorMsg) {
+          el('connectError').textContent = errorMsg;
+          el('connectError').classList.remove('hidden');
+        } else {
+          el('connectError').classList.add('hidden');
+        }
+        openModal('connectModal');
       }
 
       function mockServer(fnName, args) {
@@ -569,6 +645,14 @@
       }
 
       function loadData() {
+        const cfg = getApiConfig();
+        if (!IS_GAS) {
+          el('btnOpenConnect').classList.remove('hidden');
+          if (!cfg.demo && (!cfg.url || !cfg.token)) {
+            el('loadingBanner').classList.add('hidden');
+            openConnectModal('');
+          }
+        }
         el('loadingBanner').classList.remove('hidden');
         el('errorBanner').classList.add('hidden');
         ['overview', 'tasks', 'apps', 'report'].forEach(function (t) { el('tab-' + t).classList.add('hidden'); });
@@ -581,7 +665,9 @@
             state.apps = data.apps || [];
             state.tasks = data.tasks || [];
             if (!state.lastAppId && state.apps.length > 0) state.lastAppId = state.apps[0].id;
-            if (!IS_GAS) el('previewBadge').classList.remove('hidden');
+
+            const usingMock = !IS_GAS && (cfg.demo || !cfg.url || !cfg.token);
+            el('previewBadge').classList.toggle('hidden', !usingMock);
 
             el('brandTitle').textContent = state.settings.marka_adi || 'DevLog CRM';
             document.title = (state.settings.marka_adi || 'DevLog CRM') + ' — Günlük İş Takibi';
@@ -596,6 +682,9 @@
             el('loadingBanner').classList.add('hidden');
             el('errorText').textContent = 'Veriler yüklenemedi: ' + err.message;
             el('errorBanner').classList.remove('hidden');
+            if (!IS_GAS && (err.code === 'UNAUTHORIZED' || err.code === 'SETUP_REQUIRED')) {
+              openConnectModal(err.message);
+            }
           });
       }
 
@@ -1029,6 +1118,31 @@
         el('btnNewTask').addEventListener('click', function () { openTaskModal(null, null); });
         el('btnNewApp').addEventListener('click', function () { openAppModal(null); });
         el('btnSettings').addEventListener('click', openSettingsModal);
+        el('btnOpenConnect').addEventListener('click', function () {
+          closeModal('settingsModal');
+          openConnectModal('');
+        });
+        el('btnUseDemo').addEventListener('click', function () {
+          localStorage.setItem('devlog_demo_mode', '1');
+          closeModal('connectModal');
+          loadData();
+          showToast('Önizleme modu açıldı.');
+        });
+        el('connectForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const url = el('cUrl').value.trim();
+          const token = el('cToken').value.trim();
+          if (!/^https:\/\/script\.google\.com\//.test(url)) {
+            el('connectError').textContent = 'Lütfen geçerli bir Apps Script /exec adresi girin.';
+            el('connectError').classList.remove('hidden');
+            return;
+          }
+          localStorage.setItem('devlog_api_url', url);
+          localStorage.setItem('devlog_api_token', token);
+          localStorage.removeItem('devlog_demo_mode');
+          closeModal('connectModal');
+          loadData();
+        });
         el('btnExportCsv').addEventListener('click', exportCsv);
 
         el('viewTableBtn').addEventListener('click', function () { state.taskView = 'table'; renderTasks(); });

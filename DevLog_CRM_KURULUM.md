@@ -1,32 +1,24 @@
-# DevLog CRM — Kurulum Rehberi (2 Dakika)
+# DevLog CRM — Kurulum Rehberi
 
-Bu proje, geliştirdiğiniz uygulamalar için günlük yapılan işlerin takibini yapan bağımsız bir **Google Sheets + Google Apps Script** aracıdır.
+Bu uygulama diğer projeleriniz gibi **GitHub Pages** arayüzü üzerinden çalışır; verileriniz kendi **Google E-Tablo** dosyanızda güvenle saklanır.
 
-## Yöntem 1: Kopyala–Yapıştır ile Kurulum (En Hızlı)
+## 1. Google E-Tablo & Apps Script API
 
-1. Google Drive'da yeni bir **Google E-Tablo** oluşturun ve adını `DevLog CRM` yapın.
-2. Menüden **Uzantılar → Apps Script** açın.
-3. Soldaki `Kod.gs` içeriğini silip bu klasördeki `Code.gs` dosyasını yapıştırın (`Ctrl+S` / `Cmd+S`).
-4. `+` (Dosya ekle → HTML) seçin, adını **`Index`** koyun (`Index.html`) ve buradaki `Index.html` içeriğini yapıştırın.
-5. (Önerilen) Proje Ayarları → **"appsscript.json" manifest dosyasını düzenleyicide göster** açıp `appsscript.json` içeriğini yapıştırın (`Europe/Sofia` saat dilimi).
-6. Üstten **`setupSheets`** fonksiyonunu seçip **Çalıştır** deyin ve Google izinlerini onaylayın. İsterseniz ardından `seedSampleData` ile örnek kayıtları yükleyebilirsiniz.
-7. Sağ üstten **Dağıt → Yeni dağıtım → Web uygulaması** seçin:
-   - *Çalıştırma*: **Ben**
-   - *Erişim*: Yalnızca sizin için **Yalnızca ben**; ekip ile paylaşacaksanız Google Workspace içi veya **Herkes** (ihtiyaca göre).
-8. Verilen `/exec` linkini kaydedin ve telefon/masaüstü ana ekranına kısayol ekleyin.
+1. Google E-Tablo'da **Uzantılar → Apps Script** açın (veya `clasp push --force && clasp deploy` kullanın).
+2. `Code.gs`, `Index.html` ve `appsscript.json` dosyalarını yükleyip **Dağıt → Yeni dağıtım → Web uygulaması** (`Erişim: Herkes / ANYONE_ANONYMOUS`) olarak yayınlayın.
+3. E-Tablo sayfasını yenileyin ve üst menüden **DevLog CRM → API Erişim Şifresi Ayarla** seçin. En az 8 karakterli bir şifre girin (boş bırakırsanız otomatik güvenli token üretilir).
 
-## Yöntem 2: `clasp` ile Kurulum (Geliştiriciler İçin)
+## 2. GitHub Pages Arayüzünü Bağlama
 
-```bash
-clasp login
-clasp create --type sheets --title "DevLog CRM"
-clasp push
-clasp open
-```
+1. GitHub Pages adresini açın: `https://suleyman-ismail.github.io/DevLog_CRM/`
+2. İlk açılışta **API Bağlantısı** penceresine:
+   - Apps Script **Web App URL (`/exec`)**
+   - Oluşturduğunuz **API Erişim Şifresi (Token)**
+   değerlerini girin ve **Bağlan** deyin.
+3. Bu bilgiler yalnızca cihazınızın tarayıcısında (`localStorage`) saklanır; GitHub deposuna asla kaydedilmez.
 
-## Kullanım İpuçları
+## Güvenlik Notları
 
-- **Klavye kısayolları:** `N` yeni iş açar, `/` aramaya odaklar, `Esc` pencereyi kapatır.
-- **Günlük Özet:** **Günlük Rapor** sekmesinden seçtiğiniz günün WhatsApp/e-posta özetini tek tıkla kopyalayabilirsiniz.
-- **CSV Dışa Aktarma:** **İş Takibi** sekmesindeki `CSV İndir` filtrelenen işleri Excel uyumlu indirir.
-- **Koyu/Açık Tema:** Sağ üstteki güneş/ay ikonu ile anında geçebilirsiniz.
+- `DEVLOG_TOKEN` tanımlanmamışsa dışarıdan gelen tüm API istekleri otomatik reddedilir.
+- Erişimi iptal etmek için E-Tablo menüsünden **DevLog CRM → API Erişim Şifresini Sıfırla** seçebilirsiniz.
+- İsterseniz giriş ekranındaki **Önizleme Modu** ile kurulum yapmadan arayüzü deneyebilirsiniz.

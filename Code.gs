@@ -1,18 +1,18 @@
 /**
  * DevLog CRM — Uygulama Geliştirme & Günlük İş Takip Aracı
- * Google Sheets + Google Apps Script (V8)
+ * Google Sheets + Google Apps Script (V8) + GitHub Pages uyumlu JSON API
  *
- * Kurulum:
- * 1) Yeni bir Google E-Tablo açın -> Uzantılar -> Apps Script.
- * 2) Code.gs ve Index.html dosyalarını yapıştırın (ve appsscript.json ayarlarını güncelleyin).
- * 3) setupSheets() fonksiyonunu bir kez çalıştırıp izinleri onaylayın.
- * 4) Dağıt -> Yeni dağıtım -> Web uygulaması olarak yayınlayın.
+ * Güvenlik:
+ * - GitHub Pages üzerinden gelen istekler `DEVLOG_TOKEN` (Script Properties) ile doğrulanır.
+ * - Token tanımlı değilse harici API istekleri güvenlik gereği reddedilir (fail-closed).
+ * - Token oluşturmak veya değiştirmek için E-Tablo menüsü: DevLog CRM → API Erişim Şifresi Ayarla.
  */
 
 const CONFIG = {
-  VERSION: '1.0.0',
+  VERSION: '2.0.0',
   APP_TITLE: 'DevLog CRM',
   TIMEZONE: 'Europe/Sofia',
+  TOKEN_PROP: 'DEVLOG_TOKEN',
   SHEETS: {
     APPS: 'Uygulamalar',
     TASKS: 'Isler',
@@ -78,10 +78,21 @@ const CONFIG = {
 };
 
 /* =========================================================
- * Web App Girişi & E-Tablo Menüsü
+ * HTTP / Web App Giriş Noktaları
  * ========================================================= */
 
-function doGet() {
+function doGet(e) {
+  const params = (e && e.parameter) || {};
+  // Sağlık kontrolü: ?health=1
+  if (params.health === '1') {
+    return jsonResponse_({
+      ok: true,
+      service: CONFIG.APP_TITLE,
+      version: CONFIG.VERSION,
+      tokenConfigured: Boolean(getConfiguredToken_())
+    });
+  }
+
   ensureSheetsInitialized_();
   const template = HtmlService.createTemplateFromFile('Index');
   return template
@@ -91,11 +102,146 @@ function doGet() {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+/**
+ * GitHub Pages frontend için CORS preflight gerektirmeyen JSON API (Content-Type: text/plain)
+ * Beklenen gövde: { "token": "...", "action": "getBootstrapData", "args": [...] }
+ */
+function doPost(e) {
+  try {
+    const raw = e && e.postData && e.postData.contents ? String(e.postData.contents) : '';
+    if (!raw) {
+      return jsonResponse_({ ok: false, error: 'Boş istek gövdesi.' });
+    }
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch (parseErr) {
+      return jsonResponse_({ ok: false, error: 'Geçersiz JSON.' });
+    }
+
+    const expectedToken = getConfiguredToken_();
+    if (!expectedToken) {
+      return jsonResponse_({
+        ok: false,
+        code: 'SETUP_REQUIRED',
+        error: 'API erişim şifresi henüz tanımlanmadı. Google E-Tablo menüsünden "DevLog CRM → API Erişim Şifresi Ayarla" adımını çalıştırın.'
+      });
+    }
+
+    const suppliedToken = String(body.token || '');
+    if (!constantTimeEquals_(suppliedToken, expectedToken)) {
+      return jsonResponse_({
+        ok: false,
+        code: 'UNAUTHORIZED',
+        error: 'Geçersiz API erişim şifresi.'
+      });
+    }
+
+    const action = String(body.action || '').trim();
+    const args = Array.isArray(body.args) ? body.args : [];
+
+    switch (action) {
+      case 'getBootstrapData':
+        return jsonResponse_(getBootstrapData());
+      case 'saveTask':
+        return jsonResponse_(saveTask(args[0]));
+      case 'updateTaskStatus':
+        return jsonResponse_(updateTaskStatus(args[0], args[1]));
+      case 'deleteTask':
+        return jsonResponse_(deleteTask(args[0]));
+      case 'saveApp':
+        return jsonResponse_(saveApp(args[0]));
+      case 'deleteApp':
+        return jsonResponse_(deleteApp(args[0]));
+      case 'saveSettings':
+        return jsonResponse_(saveSettings(args[0]));
+      case 'exportDailySummary':
+        return jsonResponse_(exportDailySummary(args[0]));
+      case 'ping':
+        return jsonResponse_({ ok: true, version: CONFIG.VERSION, serverDate: todayStr_() });
+      default:
+        return jsonResponse_({ ok: false, error: 'Bilinmeyen işlem: ' + action });
+    }
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err && err.message ? err.message : String(err) });
+  }
+}
+
+function jsonResponse_(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* =========================================================
+ * Token & Güvenlik Yardımcıları
+ * ========================================================= */
+
+function getConfiguredToken_() {
+  return String(PropertiesService.getScriptProperties().getProperty(CONFIG.TOKEN_PROP) || '').trim();
+}
+
+function constantTimeEquals_(a, b) {
+  const s1 = String(a || '');
+  const s2 = String(b || '');
+  if (s1.length !== s2.length) return false;
+  let diff = 0;
+  for (let i = 0; i < s1.length; i++) {
+    diff |= s1.charCodeAt(i) ^ s2.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function promptAndSetApiToken() {
+  const ui = SpreadsheetApp.getUi();
+  const res = ui.prompt(
+    'DevLog CRM — API Erişim Şifresi',
+    'GitHub Pages bağlantısında kullanacağınız şifreyi/tokenı girin (en az 8 karakter). Boş bırakırsanız rastgele güvenli token üretilir:',
+    ui.ButtonSet.OK_CANCEL
+  );
+  if (res.getSelectedButton() !== ui.Button.OK) return;
+
+  let token = String(res.getResponseText() || '').trim();
+  if (!token) {
+    token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+  } else if (token.length < 8) {
+    ui.alert('Hata', 'Şifre en az 8 karakter olmalıdır.', ui.ButtonSet.OK);
+    return;
+  }
+
+  PropertiesService.getScriptProperties().setProperty(CONFIG.TOKEN_PROP, token);
+  ui.alert(
+    'API Erişim Şifresi Kaydedildi',
+    'Aşağıdaki şifreyi GitHub Pages giriş ekranında bir kez girin (güvenli bir yere kaydedin):\n\n' + token,
+    ui.ButtonSet.OK
+  );
+}
+
+function clearApiToken() {
+  const ui = SpreadsheetApp.getUi();
+  const confirm = ui.alert(
+    'API Şifresini Sıfırla',
+    'Mevcut token silinecek ve yeniden ayarlanana kadar harici API istekleri durdurulacaktır. Onaylıyor musunuz?',
+    ui.ButtonSet.YES_NO
+  );
+  if (confirm === ui.Button.YES) {
+    PropertiesService.getScriptProperties().deleteProperty(CONFIG.TOKEN_PROP);
+    ui.alert('Tamamlandı', 'API şifresi temizlendi.', ui.ButtonSet.OK);
+  }
+}
+
+/* =========================================================
+ * E-Tablo Menüsü
+ * ========================================================= */
+
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('DevLog CRM')
     .addItem('Sayfaları Kur / Kontrol Et', 'setupSheets')
     .addItem('Örnek Verileri Yükle', 'seedSampleData')
+    .addSeparator()
+    .addItem('API Erişim Şifresi Ayarla', 'promptAndSetApiToken')
+    .addItem('API Erişim Şifresini Sıfırla', 'clearApiToken')
     .addSeparator()
     .addItem('Web Uygulaması Bilgisi', 'showWebAppInfo')
     .addToUi();
@@ -108,9 +254,11 @@ function showWebAppInfo() {
   } catch (err) {
     url = '';
   }
-  const msg = url
-    ? 'Aktif Web Uygulaması URL:\n' + url
-    : 'Henüz web uygulaması olarak dağıtılmadı.\nApps Script editöründe: Dağıt → Yeni dağıtım → Web uygulaması.';
+  const hasToken = Boolean(getConfiguredToken_());
+  const msg = (url
+    ? 'Aktif API / Web Uygulaması URL:\n' + url
+    : 'Henüz web uygulaması olarak dağıtılmadı.') +
+    '\n\nAPI Erişim Şifresi: ' + (hasToken ? 'Tanımlı ✅' : 'Tanımlı değil ⚠️ (DevLog CRM → API Erişim Şifresi Ayarla)');
   SpreadsheetApp.getUi().alert('DevLog CRM', msg, SpreadsheetApp.getUi().ButtonSet.OK);
 }
 
@@ -138,7 +286,6 @@ function setupSheets() {
       .setValues(rowsToAppend);
   }
 
-  // Kolon genişlikleri & temel format
   try {
     ss.getSheetByName(CONFIG.SHEETS.APPS).setFrozenRows(1);
     ss.getSheetByName(CONFIG.SHEETS.TASKS).setFrozenRows(1);
@@ -190,7 +337,7 @@ function seedSampleData() {
 }
 
 /* =========================================================
- * Frontend API (google.script.run)
+ * Frontend API (google.script.run + doPost)
  * ========================================================= */
 
 function getBootstrapData() {
@@ -416,7 +563,6 @@ function saveApp(payload) {
 
     if (rowIdx > 0) {
       sheet.getRange(rowIdx, 1, 1, rowValues.length).setValues([rowValues]);
-      // İlgili işlerdeki uygulama_adi alanını senkron tut
       const taskSheet = ss.getSheetByName(CONFIG.SHEETS.TASKS);
       const lastTaskRow = taskSheet.getLastRow();
       if (lastTaskRow >= 2) {
